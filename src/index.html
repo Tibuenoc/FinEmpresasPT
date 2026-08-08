@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinEmpresasPT</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#181c27;--surface2:#1e2336;--surface3:#232840;
+  --border:#2a3050;--accent:#4f8ef7;--accent2:#38d9a9;
+  --danger:#f06595;--warn:#fcc419;
+  --txt:#e8eaf0;--txt2:#8892b0;--txt3:#4a5575;
+  --radius:10px;--nav-w:220px;
+  --font:'Inter',system-ui,sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);font-size:14px;line-height:1.5}
+#app{display:flex;height:100vh;overflow:hidden}
+nav{width:var(--nav-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;padding:24px 0 16px;overflow-y:auto}
+.nav-logo{padding:0 20px 24px;font-size:16px;font-weight:700;color:var(--accent);letter-spacing:-.3px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.nav-logo span{color:var(--txt2);font-weight:400;font-size:11px;display:block;margin-top:2px}
+.nav-logo .empresa-nome{color:var(--accent);font-weight:700;font-size:16px;margin-top:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--txt2);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;border-left:3px solid transparent;margin:1px 0}
+.nav-item:hover{color:var(--txt);background:var(--surface2)}
+.nav-item.active{color:var(--accent);background:rgba(79,142,247,.08);border-left-color:var(--accent)}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.nav-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+main{flex:1;overflow-y:auto;padding:28px 32px}
+.page-header{margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px}
+.page-header h1{font-size:22px;font-weight:700;letter-spacing:-.4px}
+.page-header p{color:var(--txt2);margin-top:4px;font-size:13px}
+.page-header-actions{display:flex;gap:10px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.dashboard-cards{grid-template-columns:repeat(var(--dashboard-card-count),minmax(0,1fr));gap:10px}
+.dashboard-cards .card{min-width:0;padding:14px 12px}
+.dashboard-cards .card-label{font-size:10px;letter-spacing:.35px;overflow-wrap:anywhere}
+.dashboard-cards .card-value{font-size:18px;white-space:nowrap}
+.dashboard-cards .card-sub{font-size:10px;overflow-wrap:anywhere}
+@media(max-width:1400px){
+  .dashboard-cards{gap:6px}
+  .dashboard-cards .card{padding:10px 8px}
+  .dashboard-cards .card-label{font-size:8px;letter-spacing:0}
+  .dashboard-cards .card-value{font-size:14px;letter-spacing:-.3px}
+  .dashboard-cards .card-sub{font-size:8px}
+}
+@media(max-width:1100px){
+  .dashboard-cards{gap:4px}
+  .dashboard-cards .card{padding:8px 5px}
+  .dashboard-cards .card-label{font-size:7px}
+  .dashboard-cards .card-value{font-size:12px}
+  .dashboard-cards .card-sub{font-size:7px}
+}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.card-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--txt);margin-bottom:8px}
+.card-value{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.card-sub{font-size:11px;color:var(--txt2);margin-top:3px}
+.card.accent{border-color:rgba(79,142,247,.3);background:rgba(79,142,247,.06)}
+.card.green{border-color:rgba(56,217,169,.3);background:rgba(56,217,169,.06)}
+.card.green .card-value{color:var(--accent2)}
+.card.danger{border-color:rgba(240,101,149,.3);background:rgba(240,101,149,.06)}
+.card.danger .card-value{color:var(--danger)}
+.card.warn{border-color:rgba(252,196,25,.3);background:rgba(252,196,25,.06)}
+.card.warn .card-value{color:var(--warn)}
+.card.sm{padding:14px 16px}
+.card.sm .card-value{font-size:18px}
+.rm-mes-lbl{font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--txt2)}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:18px;overflow:hidden}
+.section-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.section-header h2{font-size:13px;font-weight:600}
+.section-body{padding:20px}
+.inv-table{width:100%;border-collapse:collapse;font-size:13px}
+.inv-table th{padding:8px 10px;text-align:right;color:var(--txt3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+.inv-table th:first-child{text-align:left;width:220px}
+.inv-table td{padding:8px 10px;text-align:right;border-bottom:1px solid rgba(42,48,80,.4);vertical-align:middle}
+.inv-table td:first-child{text-align:left}
+.inv-table tr.func-header td{background:var(--surface2);font-weight:700;color:var(--accent);font-size:13px;padding:10px}
+.inv-table tr:last-child td{border-bottom:none}
+.inv-table .muted{color:var(--txt2)}
+.inv-table input.inv-input{width:100%;max-width:90px;padding:5px 8px;font-size:13px;text-align:right}
+.inv-table .lbl-cell{padding-left:24px !important;color:var(--txt2)}
+.custo-table{width:100%;border-collapse:collapse;font-size:13px}
+.custo-table th{padding:7px 12px;text-align:left;color:var(--txt3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+.custo-table th:last-child,.custo-table th:nth-child(2){text-align:right}
+.custo-table td{padding:8px 12px;border-bottom:1px solid rgba(42,48,80,.3)}
+.custo-table td:last-child{text-align:right;font-weight:700;color:var(--accent2)}
+.custo-table td:nth-child(2){text-align:right}
+.custo-table tr.subtotal td{background:var(--surface2);font-weight:700;border-top:1px solid var(--border)}
+.custo-table .muted{color:var(--txt2);font-size:12px}
+.custo-table input.inline{background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--txt);text-align:right;padding:5px 8px;width:110px;font-size:13px;font-family:var(--font)}
+.custo-table input.inline:focus{outline:none;border-color:var(--accent)}
+.custos-lado-a-lado{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-bottom:18px;align-items:stretch}
+/* Dashboard: dois retângulos (Anual + Mês) na mesma linha horizontal.
+   Proporção 3:2 para o Anual ter mais espaço (tem mais cards). */
+.db-blocos{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin-bottom:18px;align-items:stretch}
+@media(max-width:1100px){.db-blocos{grid-template-columns:1fr}}
+/* Para secções que devem ter colunas iguais (IVA, CatParams) */
+.custos-lado-a-lado.igual{grid-template-columns:1fr 1fr;align-items:stretch}
+/* Os filhos directos da grelha (wrappers div) também precisam de
+   altura total para as sections dentro crescerem igualmente */
+.custos-lado-a-lado.igual>div,.custos-lado-a-lado.igual>.section{height:100%;box-sizing:border-box}
+/* Garante que sections dentro de lado-a-lado e db-blocos crescem até
+   a mesma altura (align-items:stretch faz a célula crescer; height:100%
+   faz a section preencher a célula). */
+.custos-lado-a-lado>.section,.db-blocos>.section{height:100%;box-sizing:border-box}
+@media (max-width:900px){.custos-lado-a-lado{grid-template-columns:1fr}}
+.sal-bruto-liq{width:100%;border-collapse:collapse;font-size:13px}
+.sal-bruto-liq th{padding:7px 10px;text-align:right;color:var(--txt3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+.sal-bruto-liq th:first-child{text-align:left}
+.sal-bruto-liq td{padding:7px 10px;text-align:right;border-bottom:1px solid rgba(42,48,80,.3)}
+.sal-bruto-liq td:first-child{text-align:left;color:var(--txt2)}
+.sal-bruto-liq tr.tot td{font-weight:700;background:var(--surface3);border-top:1px solid var(--border)}
+.sal-bruto-liq tr.tot td:nth-child(2){color:var(--txt)}
+.sal-bruto-liq tr.tot td:nth-child(3){color:var(--accent2)}
+.sal-bruto-liq .neg{color:var(--danger)}
+.sal-bruto-liq input.inline-desc{width:90px;padding:4px 8px;font-size:13px;text-align:right}
+.resumo-plan{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.resumo-plan-row{display:flex;justify-content:space-between;padding:7px 0;font-size:14px;border-bottom:1px solid rgba(42,48,80,.4)}
+.resumo-plan-row:last-child{border-bottom:none}
+.resumo-plan-row.total{padding-top:12px;margin-top:4px;border-top:2px solid var(--border);border-bottom:none;font-size:16px;font-weight:700}
+.resumo-plan-row.total .val{color:var(--accent2)}
+.resumo-plan-row.total.neg .val{color:var(--danger)}
+.resumo-plan-row .lbl{color:var(--txt2)}
+.resumo-plan-row .val{font-weight:600}
+.func-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.func-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px}
+.func-card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.func-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+.func-name{font-weight:600;font-size:14px}
+.func-tipo{font-size:11px;color:var(--txt2)}
+.func-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+.func-row:last-child{border-bottom:none}
+.func-row .lbl{color:var(--txt2)}
+.func-row .val{font-weight:600}
+.badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.badge.warn{background:rgba(240,180,40,.16);color:#f0b428}
+.badge.ok{background:rgba(56,217,169,.15);color:var(--accent2);border:1px solid rgba(56,217,169,.3)}
+.badge.no{background:rgba(240,101,149,.1);color:var(--danger);border:1px solid rgba(240,101,149,.3)}
+.badge.pend{background:rgba(252,196,25,.12);color:var(--warn);border:1px solid rgba(252,196,25,.3)}
+.chart-wrap{height:160px;display:flex;align-items:flex-end;gap:6px;padding:8px 0 0}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;min-height:3px;transition:height .4s ease}
+.chart-bar.fat{background:var(--accent);opacity:.75}
+.chart-lbl{font-size:10px;color:var(--txt3)}
+.chart-val{font-size:9px;color:var(--txt2);white-space:nowrap;margin-bottom:2px;transform:rotate(0deg)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.contas-futuras-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1000px){.contas-futuras-grid{grid-template-columns:1fr}}
+.iva-acoes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;margin-bottom:18px}
+.iva-acoes-grid>.section{height:100%;margin-bottom:0;box-sizing:border-box;min-width:0}
+.iva-credito-linha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.iva-acoes-grid{grid-template-columns:1fr}.iva-credito-linha{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:11px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px}
+input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--txt);font-size:14px;padding:8px 12px;width:100%;outline:none;font-family:var(--font);transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:60px}
+.form-hint{font-size:11px;color:var(--txt3);margin-top:1px}
+.filter-bar{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+/* Salários (Planejamento): 5 colunas fixas — os campos dos vários
+   funcionários ficam alinhados na vertical (auto-fill deixava cada
+   bloco quebrar de forma diferente). */
+.sal-grid{grid-template-columns:repeat(5,minmax(120px,1fr)) !important}
+.sal-grid .form-hint{min-height:15px}
+@media (max-width:1100px){.sal-grid{grid-template-columns:repeat(3,1fr) !important}}
+@media (max-width:700px){.sal-grid{grid-template-columns:1fr 1fr !important}}
+/* Filtros de página compactos, no topo direito (page-header-actions) —
+   os selects têm só a largura do conteúdo, não ocupam a página toda. */
+.hdr-filter{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.plan-sticky-controls{position:sticky;top:-28px;z-index:20;background:var(--bg);border-bottom:1px solid var(--border);padding:16px 0 12px;margin-top:-16px}
+.factual-actions{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hdr-filter .form-group{margin:0}
+.hdr-filter label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);display:block;margin-bottom:4px}
+.hdr-filter select{width:auto;min-width:96px;padding:7px 10px;font-size:13px}
+/* Alinhamento consistente das tabelas: colunas de TEXTO usam .tl no th E
+   no td (à esquerda); numéricas ficam à direita (default). */
+.resumo-table th.tl,.resumo-table td.tl{text-align:left}
+.resumo-table th.tc,.resumo-table td.tc{text-align:center}
+/* Separador visual entre blocos (ex: Anual vs Mensal no Dashboard) */
+.bloco-divider{display:flex;align-items:center;gap:14px;margin:28px 0 20px}
+.bloco-divider::before,.bloco-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.bloco-divider span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--txt2);white-space:nowrap}
+/* Barra de ações em massa (Fornecedores) */
+.bulk-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.bulk-bar .form-group{margin:0}
+.bulk-bar label{font-size:10px;text-transform:uppercase;color:var(--txt3);display:block;margin-bottom:3px}
+.bulk-bar input,.bulk-bar select{width:auto;min-width:90px;padding:6px 9px;font-size:12px}
+.resumo-table td.chk,.resumo-table th.chk{width:34px;text-align:center}
+.resumo-table input[type=checkbox]{width:15px;height:15px;cursor:pointer}
+.reemb-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:14px;flex-wrap:wrap}
+.reemb-info{flex:1;min-width:200px}
+.reemb-desc{font-weight:600;font-size:14px}
+.reemb-meta{font-size:12px;color:var(--txt2);margin-top:2px}
+.reemb-valor{font-size:16px;font-weight:700;color:var(--accent2)}
+.reemb-actions{display:flex;gap:8px;align-items:center}
+.resumo-table{width:100%;border-collapse:collapse;font-size:13px}
+.resumo-table th{padding:8px 12px;text-align:right;color:var(--txt2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+.resumo-table th:first-child{text-align:left}
+.resumo-table td{padding:9px 12px;text-align:right;border-bottom:1px solid rgba(42,48,80,.4)}
+.resumo-table td:first-child{text-align:left;font-weight:500}
+.resumo-table tr:hover td{background:rgba(255,255,255,.02)}
+.resumo-table .pos{color:var(--accent2)}
+.resumo-table .neg{color:var(--danger)}
+.resumo-table .no-data{color:var(--txt3)}
+.resumo-table .total-row td{font-weight:700;border-top:2px solid var(--border);background:var(--surface2)}
+.meses-3-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:800px){.meses-3-grid{grid-template-columns:1fr}}
+.mes-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.mes-card.atual{border-color:rgba(79,142,247,.4);background:rgba(79,142,247,.05)}
+.mes-card h3{font-size:14px;font-weight:700;margin-bottom:12px}
+.mes-card .row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid rgba(42,48,80,.3)}
+.mes-card .row:last-child{border-bottom:none}
+.mes-card .row .lbl{color:var(--txt2)}
+.mes-card .row .val{font-weight:600}
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab-btn{padding:10px 18px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--txt2);cursor:pointer;font-size:13px;font-weight:500;margin-bottom:-1px;transition:all .15s;font-family:var(--font)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:var(--font);white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#3a7ae0}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:var(--surface2);color:var(--txt);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost{background:transparent;color:var(--txt2);border:1px dashed var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-success{background:var(--accent2);color:#0f1117}
+.btn-success:hover{background:#2cc49a}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--txt3);margin-bottom:12px}
+#toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 20px;font-size:13px;box-shadow:0 8px 32px rgba(0,0,0,.4);transform:translateY(80px);opacity:0;transition:all .25s;z-index:1000;max-width:320px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.ok{border-color:var(--accent2);color:var(--accent2)}
+#toast.err{border-color:var(--danger);color:var(--danger)}
+.loading{display:flex;align-items:center;justify-content:center;padding:60px;color:var(--txt3);gap:10px}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.year-select{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--txt);padding:6px 12px;font-size:13px;font-family:var(--font);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav>
+    <div class="nav-logo"><span id="empresa-nome" class="empresa-nome">Minha Empresa</span><span>Gestão Financeira</span></div>
+    <div class="nav-item active" onclick="navTo('dashboard')"><span class="icon">📊</span> Dashboard</div>
+    <div class="nav-item" onclick="navTo('planeamento')"><span class="icon">📅</span> Planejamento</div>
+    <div class="nav-item" onclick="navTo('reembolso')"><span class="icon">💵</span> Reembolsos</div>
+    <div class="nav-item" onclick="navTo('resumoMensal')"><span class="icon">💳</span> Contas a Pagar</div>
+    <div class="nav-item" onclick="navTo('iva')"><span class="icon">🧾</span> Faturação e IVA</div>
+    <div class="nav-item" onclick="navTo('pagamentos')"><span class="icon">📇</span> Fornecedores</div>
+    <div class="nav-bottom">
+      <div class="nav-item" onclick="navTo('config')"><span class="icon">⚙️</span> Configurações</div>
+    </div>
+  </nav>
+  <main id="main"><div class="loading"><div class="spinner"></div> Carregando…</div></main>
+</div>
+<div id="toast"></div>
+
+<script>
+const S = {
+  page: 'dashboard',
+  funcionarios: [],
+  categorias: [],
+  config: {},
+  plan: {
+    ano: new Date().getFullYear(),
+    mes: new Date().getMonth() + 1,
+    funcs: {},
+    custosFixos: { irc:0, banco:0, contador:0, seguroSaude:0, internet:0, telefone:0 },
+    budgetVariavel: { restaurante:0, materialEsc:0, materialLimp:0, materialElet:0, programas:0, vouchers:0, limpeza:0, reembolso:0, hoteis:0, partLucros:0, outros:0 },
+    notas: '',
+    calc: null
+  },
+  resumoMensal: { ano: new Date().getFullYear(), mes: new Date().getMonth() + 1, modo: 'mes' },
+  dashboard: { ano: new Date().getFullYear() },
+  dashboardRequestId: 0,
+  pagamentos: { sel: {}, editId: null },
+  reembCache: { cats: null, funcs: null },
+  ivaCache: null,
+  ivaPct: 0,
+  anos: [new Date().getFullYear()]
+};
+
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function eur(v) {
+  if (v === null || v === undefined || v === '') return '—';
+  return new Intl.NumberFormat('pt-PT', { style:'currency', currency:'EUR' }).format(parseFloat(v)||0);
+}
+function eurCompact(v) {
+  const n = parseFloat(v)||0;
+  return new Intl.NumberFormat('pt-PT', { style:'currency', currency:'EUR', maximumFractionDigits:0 }).format(n);
+}
+function pct(v) { return (parseFloat(v)||0).toFixed(2) + '%'; }
+function num(v) { return parseFloat(v)||0; }
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+}
+function escJs(v) {
+  return String(v == null ? '' : v).replace(/[\\'"<>&\r\n\u2028\u2029]/g, ch => ({
+    '\\':'\\\\',"'":'\\x27','"':'\\x22','<':'\\x3c','>':'\\x3e','&':'\\x26',
+    '\r':'\\r','\n':'\\n','\u2028':'\\u2028','\u2029':'\\u2029'
+  })[ch]);
+}
+function _anosDisponiveis(selecionado) {
+  const valores = (S.anos || []).concat([new Date().getFullYear(), parseInt(selecionado,10)])
+    .filter(ano => Number.isInteger(ano) && ano >= 1900 && ano <= 9999);
+  return [...new Set(valores)].sort((a,b)=>a-b);
+}
+function _opcoesAno(selecionado) {
+  const atual=parseInt(selecionado,10);
+  return _anosDisponiveis(atual).map(ano=>`<option value="${ano}" ${ano===atual?'selected':''}>${ano}</option>`).join('');
+}
+function _guardarConfigPlaneamento(calc) {
+  if (calc && calc.config && Number.isFinite(parseFloat(calc.config.ivaPct))) S.ivaPct=parseFloat(calc.config.ivaPct);
+  return calc;
+}
+
+function toast(msg, tipo='ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + tipo;
+  setTimeout(() => el.className = '', 3000);
+}
+
+function gs(fn, params, cb) {
+  let resolvido = false;
+  const timeoutId = setTimeout(() => {
+    if (!resolvido) toast('A demorar mais que o esperado a responder ao servidor (' + fn + ')… se não voltar, verifica se publicaste a última versão no Apps Script (Implementar → Gerir implementações → Editar → Nova versão).', 'err');
+  }, 12000);
+  google.script.run
+    .withSuccessHandler(res => { resolvido = true; clearTimeout(timeoutId); cb(res); })
+    .withFailureHandler(e => { resolvido = true; clearTimeout(timeoutId); toast('Erro: ' + e.message, 'err'); console.error(e); })
+    [fn](params);
+}
+
+function navTo(page) {
+  S.page = page;
+  // marca o item certo pelo próprio onclick — nunca fica dessincronizado
+  // quando se adicionam/removem itens do menu (o mapa de índices antigo
+  // era a causa do sublinhado aparecer no item errado).
+  document.querySelectorAll('.nav-item').forEach(el => {
+    const oc = el.getAttribute('onclick') || '';
+    el.classList.toggle('active', oc.indexOf("navTo('" + page + "')") !== -1);
+  });
+  render();
+}
+
+function render() {
+  document.getElementById('main').innerHTML = '<div class="loading"><div class="spinner"></div> Carregando…</div>';
+  ({ dashboard:renderDashboard, planeamento:renderPlaneamento, resumoMensal:renderResumoMensal,
+     reembolso:renderReembolso, iva:renderIVA, pagamentos:renderPagamentos,
+     config:renderConfig })[S.page]();
+}
+
+// ════════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const requestId = ++S.dashboardRequestId;
+  gs('getDashboard', { ano: S.dashboard.ano }, data => {
+    if (requestId !== S.dashboardRequestId) return;
+    const m = document.getElementById('main');
+    const anoSel = data.anoSel || data.ano;
+    const atual = data.historico[data.historico.length - 1] || {};
+    const res = num(atual.resultado);
+
+    const maxVal = Math.max(...data.historico.map(h => num(h.faturacao)), 1);
+    const barras = data.historico.map(h => {
+      const hFat = Math.max(3, (num(h.faturacao) / maxVal) * 120);
+      const isAtual = h.periodo === String(data.ano) + String(data.mes).padStart(2,'0');
+      return `<div class="chart-col">
+        <div class="chart-val">${num(h.faturacao) ? eurCompact(h.faturacao) : ''}</div>
+        <div class="chart-bar-wrap"><div class="chart-bar fat" style="height:${hFat}px;opacity:${isAtual?1:.45}"></div></div>
+        <div class="chart-lbl">${escHtml(String(h.mesNome||'').substring(0,3))}</div>
+      </div>`;
+    }).join('');
+
+    // ── Comparativo Anual (ano atual vs ano anterior) ──────────
+    const ca = data.comparativoAnual || null;
+    const comparativoAnualHtml = ca ? `
+      <div class="section">
+        <div class="section-header"><h2>📆 Comparativo Anual — ${ca.anoAnterior} vs ${ca.anoAtual}</h2></div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="resumo-table">
+            <thead><tr><th class="tl">Descrição</th><th>${ca.anoAnterior}</th><th>${ca.anoAtual}</th><th>Variação</th></tr></thead>
+            <tbody>
+              <tr><td>Faturação</td><td>${eur(ca.anterior.faturacao)}</td><td>${eur(ca.atual.faturacao)}</td>
+                <td class="${ca.atual.faturacao-ca.anterior.faturacao>=0?'pos':'neg'}">${eur(ca.atual.faturacao-ca.anterior.faturacao)}</td></tr>
+              <tr><td>Custo Total</td><td>${eur(ca.anterior.custoTotal)}</td><td>${eur(ca.atual.custoTotal)}</td>
+                <td class="${ca.atual.custoTotal-ca.anterior.custoTotal<=0?'pos':'neg'}">${eur(ca.atual.custoTotal-ca.anterior.custoTotal)}</td></tr>
+              <tr class="total-row"><td>Lucro</td><td class="${ca.anterior.lucro>=0?'pos':'neg'}">${eur(ca.anterior.lucro)}</td>
+                <td class="${ca.atual.lucro>=0?'pos':'neg'}">${eur(ca.atual.lucro)}</td>
+                <td class="${ca.atual.lucro-ca.anterior.lucro>=0?'pos':'neg'}">${eur(ca.atual.lucro-ca.anterior.lucro)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>` : '';
+
+    const funcsHtml = data.funcionarios.map(f => {
+      const ini = (f.nome||'?')[0].toUpperCase();
+      return `<div class="func-card">
+        <div class="func-card-header">
+          <div class="func-avatar">${escHtml(ini)}</div>
+          <div><div class="func-name">${escHtml(f.nome)}</div>
+          <div class="func-tipo">${f.planeado ? '<span class="badge ok">✓ Planejado</span>' : '<span class="badge no">Sem plano</span>'}</div></div>
+        </div>
+        ${f.planeado ? `
+          <div class="func-row"><span class="lbl">Invoice</span><span class="val">${eur(f.invoice)}</span></div>
+          <div class="func-row"><span class="lbl">Salário Líquido</span><span class="val">${eur(f.salarioLiquido)}</span></div>
+          <div class="func-row"><span class="lbl">Custo Empresa</span><span class="val">${eur(f.custoEmpresa)}</span></div>
+        ` : `<div style="color:var(--txt3);font-size:12px;text-align:center;padding:14px 0">Planejamento não registrado</div>`}
+      </div>`;
+    }).join('');
+
+    const anual = data.anual || { faturacao:0, custoTotal:0, lucro:0 };
+    const mensal = data.mensal || { faturacao: atual.faturacao, custoTotal: num(atual.custoEmp)+num(atual.despTotal), resultado: res };
+
+    // ── Custos por Categoria (ano atual) — barras horizontais ──
+    const cats = data.custosPorCategoria || [];
+    const catTotal = cats.reduce((s,c)=>s+num(c.valor),0);
+    const catMax = Math.max(...cats.map(c=>num(c.valor)), 1);
+    const catChartHtml = cats.length ? cats.map(c => {
+      const pct = catTotal ? (num(c.valor)/catTotal*100) : 0;
+      const w = Math.max(1.5, num(c.valor)/catMax*100);
+      return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+        <div style="flex:0 0 190px;font-size:12px;color:var(--txt);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escHtml(c.nome)}">${escHtml(c.nome)}</div>
+        <div style="flex:1;background:var(--bg3,rgba(255,255,255,.05));border-radius:5px;height:18px;position:relative;overflow:hidden">
+          <div style="width:${w}%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:5px"></div>
+        </div>
+        <div style="flex:0 0 150px;font-size:12px;font-weight:700;color:var(--txt)">${eur(c.valor)} <span style="color:var(--txt3);font-weight:400">(${pct.toFixed(1)}%)</span></div>
+      </div>`;
+    }).join('') + `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border,rgba(255,255,255,.08));display:flex;justify-content:space-between;font-size:12px">
+        <span style="color:var(--txt2)">Total (= Custo Total Empresa Anual)</span>
+        <span style="font-weight:800;color:var(--txt)">${eur(catTotal)}</span>
+      </div>`
+      : '<p style="color:var(--txt3);text-align:center;padding:16px 0">Sem custos registados em ' + anoSel + '.</p>';
+
+    // ── Detalhe Mensal do ano selecionado (antiga página Resumo Anual) ──
+    const dm = data.detalheMensal || [];
+    const dmTotF = dm.reduce((s,x)=>s+num(x.faturacao),0);
+    const dmTotC = dm.reduce((s,x)=>s+num(x.custoTotal),0);
+    const dmTotR = dm.reduce((s,x)=>s+num(x.resultado),0);
+    const dmRows = dm.map(x => x.temDados
+      ? `<tr><td>${escHtml(x.mesNome)}</td><td>${eur(x.faturacao)}</td><td>${eur(x.custoTotal)}</td>
+          <td class="${num(x.resultado)>=0?'pos':'neg'}">${eur(x.resultado)}</td></tr>`
+      : `<tr><td>${escHtml(x.mesNome)}</td><td class="no-data">—</td><td class="no-data">—</td><td class="no-data">—</td></tr>`
+    ).join('');
+    const detalheMensalHtml = `
+      <table class="resumo-table">
+        <thead><tr><th>Mês</th><th>Faturação</th><th>Custo Total</th><th>Resultado</th></tr></thead>
+        <tbody>${dmRows}
+        <tr class="total-row"><td>TOTAL</td><td>${eur(dmTotF)}</td><td>${eur(dmTotC)}</td>
+          <td class="${dmTotR>=0?'pos':'neg'}">${eur(dmTotR)}</td></tr></tbody>
+      </table>`;
+
+    const anoOptsDash = _opcoesAno(anoSel);
+
+    gs('getIVAResumo', null, iva => {
+    m.innerHTML = `
+      <div class="page-header">
+        <div><h1>${MESES[(data.mesSel||data.mes)-1]} ${anoSel} - Resumo Anual</h1><p>Visão anual + mês equivalente da empresa</p></div>
+        <div class="page-header-actions hdr-filter">
+          <div class="form-group"><label>Ano (bloco anual)</label>
+            <select onchange="S.dashboard.ano=parseInt(this.value);renderDashboard()">${anoOptsDash}</select></div>
+        </div>
+      </div>
+
+      <div class="db-blocos">
+        <div class="section" style="margin-bottom:0">
+          <div class="section-header"><h2>📆 Anual — ${anoSel}</h2></div>
+          <div class="section-body"><div class="cards dashboard-cards" style="margin-bottom:0;--dashboard-card-count:5">
+            <div class="card ${num(data.saldoAtual)>=0?'green':'danger'}"><div class="card-label">Saldo Acumulado</div><div class="card-value">${eur(data.saldoAtual)}</div><div class="card-sub">O que há na conta hoje</div></div>
+            <div class="card accent"><div class="card-label">Faturação Recebida Anual</div><div class="card-value">${eur(anual.faturacao)}</div><div class="card-sub">${anoSel}</div></div>
+            <div class="card"><div class="card-label">Pagamentos Realizados</div><div class="card-value">${eur(anual.custoTotal)}</div><div class="card-sub">Saídas confirmadas</div></div>
+            <div class="card ${anual.lucro>=0?'green':'danger'}"><div class="card-label">Resultado de Caixa Anual</div><div class="card-value">${eur(anual.lucro)}</div><div class="card-sub">Recebido − Pago</div></div>
+            <div class="card ${iva.aReportar>0?'warn':''}"><div class="card-label">IVA a Reportar</div><div class="card-value">${eur(iva.aReportar)}</div><div class="card-sub">${iva.trimestre}º Trim. ${iva.ano} (a declarar) · devido ${eur(iva.devido)} − crédito ${eur(iva.credito)}</div></div>
+          </div></div>
+        </div>
+        <div class="section" style="margin-bottom:0">
+          <div class="section-header"><h2>🗓️ Mês — ${MESES[(data.mesSel||data.mes)-1]} ${anoSel}</h2></div>
+          <div class="section-body"><div class="cards dashboard-cards" style="margin-bottom:0;--dashboard-card-count:3">
+            <div class="card accent"><div class="card-label">Faturação Recebida</div><div class="card-value">${eur(mensal.faturacao)}</div><div class="card-sub">${MESES[(data.mesSel||data.mes)-1]} ${anoSel}</div></div>
+            <div class="card"><div class="card-label">Pagamentos do Mês</div><div class="card-value">${eur(mensal.custoTotal)}</div><div class="card-sub">Saídas confirmadas</div></div>
+            <div class="card ${mensal.resultado>=0?'green':'danger'}"><div class="card-label">Resultado de Caixa</div><div class="card-value">${eur(mensal.resultado)}</div><div class="card-sub">Recebido − Pago</div></div>
+          </div></div>
+        </div>
+      </div>
+      <div class="custos-lado-a-lado">
+        <div class="section" style="margin-bottom:0">
+          <div class="section-header"><h2>📈 Detalhe Mensal — ${anoSel}</h2></div>
+          <div class="section-body" style="overflow-x:auto">${detalheMensalHtml}</div>
+        </div>
+        <div class="section" style="margin-bottom:0">
+          <div class="section-header"><h2>💸 Custos por Categoria — ${anoSel}</h2></div>
+          <div class="section-body">${catChartHtml}</div>
+        </div>
+      </div>
+      ${comparativoAnualHtml}
+
+      <div class="section">
+        <div class="section-header"><h2>📈 Evolução — últimos 12 meses</h2></div>
+        <div class="section-body">
+          <div class="chart-wrap">${barras}</div>
+          <div style="margin-top:8px;font-size:11px;color:var(--txt2)">🟦 Faturação</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><h2>👥 Funcionários</h2>
+          <button class="btn btn-secondary" onclick="navTo('planeamento')" style="font-size:12px;padding:6px 14px">+ Planejamento</button>
+        </div>
+        <div class="section-body"><div class="func-grid">${funcsHtml}</div></div>
+      </div>`;
+    }); // fim gs('getIVAResumo')
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// PLANEAMENTO
+// ════════════════════════════════════════════════════════════
+function renderPlaneamento() {
+  gs('getFuncionarios', null, funcs => {
+    S.funcionarios = funcs;
+    funcs.forEach(f => {
+      if (!S.plan.funcs[f.id]) {
+        S.plan.funcs[f.id] = { dias: num(f.diasBase), bonus:0, bonusAnual:0, temIVA:false,
+          diasTrab: num(f.diasBase), acInterDias:0, acNaciDias:0, km:0, desconto:0 };
+      }
+    });
+    if (S.plan.ivaAReportar === undefined) {
+      gs('getIVAResumo', null, iva => {
+        S.plan.ivaAReportar = iva.aReportar;
+        _drawPlaneamento();
+      });
+    } else {
+      _drawPlaneamento();
+    }
+  });
+}
+
+function _drawPlaneamento() {
+  const m = document.getElementById('main');
+  const p = S.plan;
+  const funcs = S.funcionarios;
+
+  const meses_opts = MESES.map((mn,i)=>`<option value="${i+1}" ${p.mes==i+1?'selected':''}>${mn}</option>`).join('');
+  const anos_opts  = _opcoesAno(p.ano);
+  const ivaPct = num(S.ivaPct);
+
+  // ── Tabela Invoice ──────────────────────────────────────
+  let invRows = '';
+  let totalFaturacaoLocal = 0;
+  funcs.forEach(f => {
+    const fd = p.funcs[f.id] || {};
+    const dias = num(fd.dias);
+    const bonus = num(fd.bonus);
+    const bonusAnual = num(fd.bonusAnual);
+    const subtotalDias = f.taxaDiaria * dias;
+    const subtotal = subtotalDias + bonus + bonusAnual;
+    const ivaValor = fd.temIVA ? subtotal * (ivaPct / 100) : 0;
+    const total = subtotal + ivaValor;
+    totalFaturacaoLocal += total;
+
+    invRows += `
+      <tr class="func-header"><td colspan="4">${escHtml(f.nome)}</td><td style="color:var(--accent2)">${eur(total)}</td></tr>
+      <tr>
+        <td class="lbl-cell">Dias Trabalhados <span class="muted">(${eur(f.taxaDiaria)}/dia)</span></td>
+        <td><input type="number" class="inv-input" value="${dias}" oninput="setPlanInv('${escJs(f.id)}','dias',this.value)" /></td>
+        <td colspan="2"></td>
+        <td>${eur(subtotalDias)}</td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Bônus</td>
+        <td colspan="2"></td>
+        <td><input type="number" step="0.01" class="inv-input" value="${bonus}" oninput="setPlanInv('${escJs(f.id)}','bonus',this.value)" /></td>
+        <td>${eur(bonus)}</td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Bônus Anual</td>
+        <td colspan="2"></td>
+        <td><input type="number" step="0.01" class="inv-input" value="${bonusAnual}" oninput="setPlanInv('${escJs(f.id)}','bonusAnual',this.value)" /></td>
+        <td>${eur(bonusAnual)}</td>
+      </tr>
+      ${fd.temIVA ? `<tr>
+        <td class="lbl-cell">IVA (${ivaPct}%)</td>
+        <td colspan="3"></td>
+        <td>${eur(ivaValor)}</td>
+      </tr>` : ''}
+      <tr>
+        <td colspan="5" style="padding-top:6px;padding-bottom:14px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--txt2)">
+            <input type="checkbox" ${fd.temIVA?'checked':''} onchange="setPlanInv('${escJs(f.id)}','temIVA',this.checked);_drawPlaneamento()" style="width:auto;padding:0" />
+            Esta invoice tem IVA (${ivaPct}%)
+          </label>
+        </td>
+      </tr>`;
+  });
+
+  const calc = p.calc;
+
+  // ── Salário por funcionário — tabela Bruto vs Líquido ────
+  let salRows = '';
+  funcs.forEach(f => {
+    const fd = p.funcs[f.id] || {};
+    const cf = calc ? calc.funcionarios.find(x => x.id === f.id) : null;
+
+    salRows += `
+      <div style="margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-weight:600;color:var(--accent);font-size:13px">${escHtml(f.nome)}</div>
+        </div>
+        <div class="form-grid sal-grid" style="margin-bottom:14px">
+          <div class="form-group"><label>Dias Trabalhados</label>
+            <input type="number" value="${num(fd.diasTrab)}" oninput="setPlanSal('${escJs(f.id)}','diasTrab',this.value)">
+            <div class="form-hint">Para cálculo salarial</div></div>
+          <div class="form-group"><label>AC Internacional (dias)</label>
+            <input type="number" value="${num(fd.acInterDias)}" oninput="setPlanSal('${escJs(f.id)}','acInterDias',this.value)">
+            <div class="form-hint">Escalão por salário</div></div>
+          <div class="form-group"><label>AC Nacional (dias)</label>
+            <input type="number" value="${num(fd.acNaciDias)}" oninput="setPlanSal('${escJs(f.id)}','acNaciDias',this.value)">
+            <div class="form-hint">Escalão por salário</div></div>
+          <div class="form-group"><label>Quilômetros (km)</label>
+            <input type="number" value="${num(fd.km)}" oninput="setPlanSal('${escJs(f.id)}','km',this.value)">
+            <div class="form-hint">€0,40/km</div></div>
+        </div>
+        ${cf ? `
+        <table class="sal-bruto-liq">
+          <thead><tr><th style="text-align:left">Descrição</th><th>Salário Bruto</th><th>Salário Líquido</th></tr></thead>
+          <tbody>
+            <tr class="tot"><td>Totais mensais</td><td>${eur(cf.salario.salarioBrutoTotal)}</td><td>${eur(cf.salario.salarioLiquido)}</td></tr>
+            <tr><td>Rendimento tributável</td><td>${eur(cf.salario.rendTributavel)}</td><td>${eur(cf.salario.rendTributavel - cf.salario.tsuFuncValor - cf.salario.irsValor)}</td></tr>
+            <tr><td>Subs. de alimentação</td><td>${eur(cf.salario.subAlimTotal)}</td><td>${eur(cf.salario.subAlimTotal)}</td></tr>
+            <tr><td>Outros rend. não tributáveis</td><td>${eur(cf.salario.outrosNaoTrib)}</td><td>${eur(cf.salario.outrosNaoTrib)}</td></tr>
+            <tr><td>Contribuição Segurança Social</td><td>${eur(cf.salario.tsuFuncValor)}</td><td class="neg">− ${eur(cf.salario.tsuFuncValor)}</td></tr>
+            <tr><td>Retenção IRS (${pct(cf.salario.irsPct)})</td><td>${eur(cf.salario.irsValor)}</td><td class="neg">− ${eur(cf.salario.irsValor)}</td></tr>
+            <tr><td>Desconto</td><td></td><td>
+              <input type="number" step="0.01" class="inline-desc" value="${num(fd.desconto)}" oninput="setPlanSal('${escJs(f.id)}','desconto',this.value)" placeholder="0,00" />
+            </td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px;font-size:12px;color:var(--txt2);display:flex;justify-content:space-between">
+          <span>Custo Total Empresa: <strong style="color:var(--txt)">${eur(cf.salario.custoTotalEmpresa)}</strong></span>
+          <span>TSU Empresa (${pct(cf.salario.tsuEmpPct)}): <strong style="color:var(--txt)">${eur(cf.salario.tsuEmpValor)}</strong></span>
+        </div>
+        ` : `<div style="padding:14px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--txt3);text-align:center">Clica em "Calcular Preview" para veres o detalhe Bruto/Líquido</div>`}
+      </div>`;
+  });
+
+  // ── Custos fixos ────────────────────────────────────────
+  const cf = p.custosFixos;
+  const contadorTotal = num(cf.contador) * (1 + ivaPct / 100);
+  const totalFixosLocal = num(cf.irc) + num(cf.banco) + contadorTotal + num(cf.seguroSaude) + num(cf.internet) + num(cf.telefone);
+
+  const t2 = calc ? calc.totais : null;
+  const calcRow = (label, val) => `<tr><td>${label}</td><td class="muted" style="text-align:right">calculado</td><td>${t2 ? eur(val) : '<span class="muted">— calcule o preview</span>'}</td></tr>`;
+
+  // ── Budget variável ─────────────────────────────────────
+  const bv = p.budgetVariavel;
+  const bvItems = [
+    ['restaurante','Restaurante'],['materialEsc','Material Escritório'],
+    ['materialLimp','Material de Limpeza'],['materialElet','Material Eletrônico'],
+    ['programas','Programas / Serviços Online'],['vouchers','Vouchers'],
+    ['limpeza','Limpeza'],['reembolso','Reembolso'],
+    ['hoteis','Hotéis'],['partLucros','Participação nos Lucros'],['outros','Outros']
+  ];
+  const totalBudgetLocal = bvItems.reduce((s,[k]) => s + num(bv[k]), 0);
+
+  const t = calc ? calc.totais : null;
+  const totalFatTop  = t ? t.totalFaturacao : totalFaturacaoLocal;
+  const totalCustTop = t ? t.totalCustoMensal : (totalFixosLocal + totalBudgetLocal);
+  const totalMensal  = totalFatTop - totalCustTop;
+  const ivaMes = t ? num(t.totalIVA) : null;
+  const ivaAReportar = num(p.ivaAReportar);
+  const resultadoLiquido = totalMensal - ivaAReportar;
+
+  const resumoDetalheHtml = t ? `
+    <div class="resumo-plan">
+      <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:14px">📊 Detalhe do Cálculo</div>
+      <div class="resumo-plan-row"><span class="lbl">Faturação (sem IVA)</span><span class="val">${eur(t.totalFaturacaoSemIVA)}</span></div>
+      <div class="resumo-plan-row"><span class="lbl">IVA Faturado</span><span class="val">${eur(t.totalIVA)}</span></div>
+      <div class="resumo-plan-row" style="font-weight:600"><span>Faturação Total</span><span>${eur(t.totalFaturacao)}</span></div>
+      <div class="divider" style="margin:10px 0"></div>
+      <div class="resumo-plan-row"><span class="lbl">Custo Empresa (salários + TSU)</span><span class="val">${eur(t.totalCustoEmpresa)}</span></div>
+      <div class="resumo-plan-row"><span class="lbl">Sub. Alimentação + AC + KM</span><span class="val">${eur(num(t.totalSubAlim)+num(t.totalACInter)+num(t.totalACNaci)+num(t.totalKM))}</span></div>
+      <div class="resumo-plan-row"><span class="lbl">DUC (retenção IRS func.)</span><span class="val">${eur(t.totalDUC)}</span></div>
+      <div class="resumo-plan-row"><span class="lbl">TSU Funcionários</span><span class="val">${eur(t.totalTSUFunc)}</span></div>
+      <div class="resumo-plan-row"><span class="lbl">Custos Fixos</span><span class="val">${eur(t.totalCustosFixos)}</span></div>
+      <div class="resumo-plan-row"><span class="lbl">Budget Variável</span><span class="val">${eur(t.totalBudget)}</span></div>
+      <div class="resumo-plan-row total ${t.resultado<0?'neg':''}"><span class="lbl">Resultado do Mês</span><span class="val">${eur(t.resultado)}</span></div>
+    </div>` : '';
+
+  m.innerHTML = `
+    <div class="page-header plan-sticky-controls">
+      <div><h1>Planejamento Mensal</h1><p>Defina faturação, salários e despesas do mês</p></div>
+      <div class="page-header-actions hdr-filter">
+        <div class="form-group"><label>Mês</label>
+          <select onchange="S.plan.mes=parseInt(this.value);S.plan.calc=null;_drawPlaneamento()">${meses_opts}</select></div>
+        <div class="form-group"><label>Ano</label>
+          <select onchange="S.plan.ano=parseInt(this.value);S.plan.calc=null;_drawPlaneamento()">${anos_opts}</select></div>
+        <button class="btn btn-secondary" onclick="calcularPreview()">🔍 Calcular Preview</button>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card accent"><div class="card-label">Faturamento Planejado</div><div class="card-value">${eur(totalFatTop)}</div><div class="card-sub">Total invoices do mês</div></div>
+      <div class="card"><div class="card-label">Custo Planejado</div><div class="card-value" id="card-custo-planejado">${eur(totalCustTop)}</div><div class="card-sub">Salários + fixos + budget</div></div>
+      <div class="card ${totalMensal>=0?'green':'danger'}"><div class="card-label">Resultado Planejado</div><div class="card-value" id="card-resultado-planejado">${eur(totalMensal)}</div><div class="card-sub">Faturamento − Custo</div></div>
+      <div class="card"><div class="card-label">IVA do Mês</div><div class="card-value">${ivaMes!==null?eur(ivaMes):'—'}</div><div class="card-sub">${ivaMes!==null?'Calculado no preview':'Clica em Calcular Preview'}</div></div>
+      <div class="card ${resultadoLiquido>=0?'green':'danger'}"><div class="card-label">Resultado Líquido Planejado</div><div class="card-value" id="card-resultado-liquido">${eur(resultadoLiquido)}</div><div class="card-sub">Resultado Planejado − IVA a Reportar (${eur(ivaAReportar)})</div></div>
+    </div>
+
+    ${resumoDetalheHtml}
+
+    <div class="section">
+      <div class="section-header"><h2>🧾 Faturação</h2><button class="btn btn-primary btn-sm" onclick="salvarFaturacao()">💾 Salvar Faturação</button></div>
+      <div class="section-body" style="overflow-x:auto">
+        <table class="inv-table">
+          <thead><tr>
+            <th style="text-align:left">Descrição</th>
+            <th>Dias</th><th></th><th>Bônus</th><th>Valor</th>
+          </tr></thead>
+          <tbody>${invRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><h2>💼 Salários</h2><button class="btn btn-primary btn-sm" onclick="salvarSalarios()">💾 Salvar Salário</button></div>
+      <div class="section-body">${salRows}</div>
+    </div>
+
+    <div class="custos-lado-a-lado">
+      <div class="section" style="margin-bottom:0">
+        <div class="section-header"><h2>📌 Custos Mensais</h2><button class="btn btn-success btn-sm" onclick="salvarCustos()">💾 Salvar Custos</button></div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="custo-table">
+            <thead><tr><th>Descrição</th><th>Base</th><th>Total</th></tr></thead>
+            <tbody id="tbody-custos-calc">
+              ${calcRow('Salários (soma)', t2 ? t2.totalSalariosBruto : 0)}
+              ${calcRow('Vale Refeição (soma)', t2 ? t2.totalSubAlim : 0)}
+              ${calcRow('Ajuda de Custo Inter. (soma)', t2 ? t2.totalACInter : 0)}
+              ${calcRow('Ajuda de Custo Nacional (soma)', t2 ? t2.totalACNaci : 0)}
+              ${calcRow('Km (soma)', t2 ? t2.totalKM : 0)}
+              ${calcRow('DUC – Retenção IRS (soma)', t2 ? t2.totalDUC : 0)}
+              ${calcRow('TSU Empresa', t2 ? t2.totalTSUEmp : 0)}
+              ${calcRow('TSU Funcionário (soma)', t2 ? t2.totalTSUFunc : 0)}
+              ${calcRow('Imposto IVA', t2 ? t2.totalIVA : 0)}
+            </tbody>
+            <tbody>
+              <tr><td>Impostos (estado) IRC</td><td><input class="inline" type="number" step="0.01" value="${num(cf.irc)}" oninput="onCustoFixoInput('irc',this.value)" /></td><td id="tot-irc">${eur(num(cf.irc))}</td></tr>
+              <tr><td>Impostos (banco)</td><td><input class="inline" type="number" step="0.01" value="${num(cf.banco)}" oninput="onCustoFixoInput('banco',this.value)" /></td><td id="tot-banco">${eur(num(cf.banco))}</td></tr>
+              <tr><td>Contador <span class="muted">(+IVA ${ivaPct}%)</span></td><td><input class="inline" type="number" step="0.01" value="${num(cf.contador)}" oninput="onCustoFixoInput('contador',this.value)" /></td><td id="tot-contador">${eur(contadorTotal)}</td></tr>
+              <tr><td>Seguro Saúde</td><td><input class="inline" type="number" step="0.01" value="${num(cf.seguroSaude)}" oninput="onCustoFixoInput('seguroSaude',this.value)" /></td><td id="tot-seguroSaude">${eur(num(cf.seguroSaude))}</td></tr>
+              <tr><td>Internet</td><td><input class="inline" type="number" step="0.01" value="${num(cf.internet)}" oninput="onCustoFixoInput('internet',this.value)" /></td><td id="tot-internet">${eur(num(cf.internet))}</td></tr>
+              <tr><td>Telefone</td><td><input class="inline" type="number" step="0.01" value="${num(cf.telefone)}" oninput="onCustoFixoInput('telefone',this.value)" /></td><td id="tot-telefone">${eur(num(cf.telefone))}</td></tr>
+              <tr class="subtotal"><td colspan="2">Total Custos Fixos</td><td id="subtotal-fixos-val">${eur(totalFixosLocal)}</td></tr>
+            </tbody>
+          </table>
+          ${!t2 ? '<div style="margin-top:10px;font-size:11px;color:var(--txt3)">💡 Clica em "Calcular Preview" para veres os valores de salários, TSU, IVA, etc.</div>' : ''}
+        </div>
+      </div>
+
+      <div class="section" style="margin-bottom:0">
+        <div class="section-header"><h2>📦 Budget Variável</h2><span style="font-size:12px;color:var(--txt2)">Estimativa</span></div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="custo-table">
+            <thead><tr><th>Categoria</th><th>Orçado</th></tr></thead>
+            <tbody>
+              ${bvItems.map(([k,label]) => `
+                <tr><td>${label}</td>
+                <td><input class="inline" type="number" step="0.01" value="${num(bv[k])}" oninput="onBudgetInput('${k}',this.value)" /></td>
+                </tr>`).join('')}
+              <tr class="subtotal"><td>Total Budget Variável</td><td id="subtotal-budget-val">${eur(totalBudgetLocal)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-body">
+        <div class="form-group"><label>Notas</label>
+          <textarea oninput="S.plan.notas=this.value" placeholder="Observações opcionais…">${escHtml(p.notas||'')}</textarea>
+        </div>
+      </div>
+    </div>`;
+}
+
+function setPlanInv(id, campo, valor) {
+  if (!S.plan.funcs[id]) S.plan.funcs[id] = {};
+  S.plan.funcs[id][campo] = campo === 'temIVA' ? valor : num(valor);
+  S.plan.calc = null;
+}
+
+function setPlanSal(id, campo, valor) {
+  if (!S.plan.funcs[id]) S.plan.funcs[id] = {};
+  S.plan.funcs[id][campo] = num(valor);
+  S.plan.calc = null;
+}
+
+// ── Updates leves sem re-render total (evita perda de foco/scroll) ──
+function onCustoFixoInput(campo, valor) {
+  S.plan.custosFixos[campo] = num(valor);
+  atualizarCustosUI();
+}
+function onBudgetInput(campo, valor) {
+  S.plan.budgetVariavel[campo] = num(valor);
+  atualizarCustosUI();
+}
+function atualizarCustosUI() {
+  const cf = S.plan.custosFixos;
+  const contadorTotal = num(cf.contador) * (1 + num(S.ivaPct) / 100);
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = eur(val); };
+  setTxt('tot-irc', num(cf.irc));
+  setTxt('tot-banco', num(cf.banco));
+  setTxt('tot-contador', contadorTotal);
+  setTxt('tot-seguroSaude', num(cf.seguroSaude));
+  setTxt('tot-internet', num(cf.internet));
+  setTxt('tot-telefone', num(cf.telefone));
+
+  const totalFixosLocal = num(cf.irc) + num(cf.banco) + contadorTotal + num(cf.seguroSaude) + num(cf.internet) + num(cf.telefone);
+  setTxt('subtotal-fixos-val', totalFixosLocal);
+
+  const bv = S.plan.budgetVariavel;
+  const totalBudgetLocal = Object.values(bv).reduce((s,v) => s + num(v), 0);
+  setTxt('subtotal-budget-val', totalBudgetLocal);
+
+  if (!S.plan.calc) {
+    const totalCustTop = totalFixosLocal + totalBudgetLocal;
+    setTxt('card-custo-planejado', totalCustTop);
+    const fatTop = S.funcionarios.reduce((s,f) => {
+      const fd = S.plan.funcs[f.id] || {};
+      const dias = num(fd.dias);
+      const subtotal = f.taxaDiaria*dias + num(fd.bonus) + num(fd.bonusAnual);
+      return s + subtotal + (fd.temIVA ? subtotal*(num(S.ivaPct)/100) : 0);
+    }, 0);
+    setTxt('card-resultado-planejado', fatTop - totalCustTop);
+    setTxt('card-resultado-liquido', fatTop - totalCustTop - num(S.plan.ivaAReportar));
+  }
+}
+
+function _buildDados() {
+  return {
+    ano: S.plan.ano, mes: S.plan.mes,
+    funcionarios: S.funcionarios.map(f => {
+      const fd = S.plan.funcs[f.id] || {};
+      return { id: f.id, dias: num(fd.dias),
+        bonus: num(fd.bonus), bonusAnual: num(fd.bonusAnual),
+        temIVA: fd.temIVA === true,
+        diasTrab: num(fd.diasTrab),
+        diasSubAlim: num(fd.diasTrab), acInterDias: num(fd.acInterDias),
+        acNaciDias: num(fd.acNaciDias), km: num(fd.km), desconto: num(fd.desconto) };
+    }),
+    custosFixos: S.plan.custosFixos,
+    budgetVariavel: S.plan.budgetVariavel,
+    notas: S.plan.notas
+  };
+}
+
+function calcularPreview() {
+  gs('calcularPlaneamento', _buildDados(), calc => {
+    S.plan.calc = _guardarConfigPlaneamento(calc);
+    _drawPlaneamento();
+    toast('Preview calculado ✓');
+  });
+}
+
+function salvarFaturacao() {
+  gs('guardarFaturacao', _buildDados(), res => {
+    S.plan.calc = _guardarConfigPlaneamento(res.calc);
+    _drawPlaneamento();
+    toast('Faturação salva ✓');
+  });
+}
+
+function salvarSalarios() {
+  gs('guardarSalarios', _buildDados(), res => {
+    S.plan.calc = _guardarConfigPlaneamento(res.calc);
+    _drawPlaneamento();
+    toast('Salários salvos ✓');
+  });
+}
+
+function salvarCustos() {
+  gs('guardarCustos', _buildDados(), res => {
+    S.plan.calc = _guardarConfigPlaneamento(res.calc);
+    _drawPlaneamento();
+    toast('Custos salvos ✓');
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// RESUMO MENSAL — cards + registrar despesa avulsa + comparativo
+// (junta o que antes eram 2 páginas separadas)
+// ════════════════════════════════════════════════════════════
+function renderResumoMensal() {
+  const rm = S.resumoMensal;
+  const meses_opts = MESES.map((mn,i)=>`<option value="${i+1}" ${rm.mes==i+1?'selected':''}>${mn}</option>`).join('');
+  const anos_opts  = _opcoesAno(rm.ano);
+
+  const m = document.getElementById('main');
+  m.innerHTML = `
+    <div class="page-header">
+      <div><h1>Contas a Pagar</h1><p>Contas do mês, obrigações (DUC/TSU) e despesas avulsas</p></div>
+      <div class="page-header-actions hdr-filter">
+        <div class="form-group"><label>Mês</label><select onchange="S.resumoMensal.mes=parseInt(this.value);_carregarResumoMensal()">${meses_opts}</select></div>
+        <div class="form-group"><label>Ano</label><select onchange="S.resumoMensal.ano=parseInt(this.value);_carregarResumoMensal()">${anos_opts}</select></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><h2>🧾 Registrar Despesa Avulsa</h2></div>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Tipo de lançamento</label><select id="da-tipo" onchange="alternarTipoDespesa()"><option value="paga">Despesa paga agora</option><option value="futura">Despesa futura</option></select></div>
+          <div class="form-group"><label>Categoria</label><select id="da-cat"><option value="">Carregando…</option></select></div>
+          <div class="form-group"><label>Descrição</label><input type="text" id="da-desc" placeholder="ex: Hotel Madrid"></div>
+          <div class="form-group"><label>Valor (€)</label><input type="number" step="0.01" id="da-valor" placeholder="0.00"></div>
+          <div class="form-group" id="da-data-paga-grupo"><label>Data</label><input type="date" id="da-data" value="${new Date().toISOString().split('T')[0]}"></div>
+          <div class="form-group" id="da-data-prevista-grupo" style="display:none"><label>Data prevista</label><input type="date" id="da-data-prevista"></div>
+          <div class="form-group"><label>Funcionário (opcional)</label><select id="da-func"><option value="">Carregando…</option></select></div>
+          <div class="form-group"><label>Notas</label><input type="text" id="da-notas" placeholder="Opcional"></div>
+        </div>
+        <div class="btn-row"><button id="da-submit" class="btn btn-primary" onclick="submeterDespesa()">💾 Registrar Despesa</button></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-body">
+        <div id="rm-cards" class="cards" style="margin-bottom:0"><div class="loading"><div class="spinner"></div> Carregando…</div></div>
+      </div>
+    </div>
+
+    <div class="contas-futuras-grid" data-feature="despesas-futuras-v1">
+      <div id="rm-contas"></div>
+      <div id="rm-futuras"><div class="loading"><div class="spinner"></div> Carregando…</div></div>
+    </div>
+
+    <div id="rm-comparativo"><div class="loading"><div class="spinner"></div> Carregando…</div></div>
+
+    <div class="section">
+      <div class="section-body" style="text-align:center">
+        <button class="btn btn-secondary btn-sm" onclick="_toggleDetalheMes()" id="rm-detalhe-btn">🔍 Ver detalhe completo do mês selecionado</button>
+        <div id="rm-detalhe" style="display:none;margin-top:14px;text-align:left"></div>
+      </div>
+    </div>`;
+
+  // categorias/funcionários (para o formulário) e o resumo em si
+  // carregam em paralelo — não há dependência entre eles
+  gs('getCategorias', null, cats => {
+    S.categorias = cats;
+    const sel = document.getElementById('da-cat');
+    if (sel) sel.innerHTML = cats.filter(c => c.tipo !== 'Salario').map(c => `<option value="${escHtml(c.id)}">${escHtml(c.nome)}</option>`).join('');
+  });
+  gs('getFuncionarios', null, funcs => {
+    S.funcionarios = funcs;
+    const sel = document.getElementById('da-func');
+    if (sel) sel.innerHTML = ['', ...funcs.map(f => f.id)].map((id,i) => `<option value="${escHtml(id)}">${i===0?'— Nenhum —':escHtml(funcs[i-1].nome)}</option>`).join('');
+  });
+  _carregarResumoMensal();
+  _carregarDespesasFuturas();
+}
+
+function _carregarFaturasAReceber(containerId, ano, mes){
+  const el=document.getElementById(containerId || 'iva-faturas');if(!el)return;
+  const periodo={ano:parseInt(ano,10),mes:parseInt(mes,10)};
+  S.ivaFaturasPeriodo=periodo;
+  gs('getFaturasAReceber',periodo,lista=>{
+    const anos=(S.ivaFaturasAnos||[periodo.ano]).slice();
+    if(!anos.includes(periodo.ano))anos.push(periodo.ano);
+    anos.sort((a,b)=>a-b);
+    const opAnos=anos.map(a=>`<option value="${a}" ${a===periodo.ano?'selected':''}>${a}</option>`).join('');
+    const opMeses=MESES.map((nome,i)=>`<option value="${i+1}" ${i+1===periodo.mes?'selected':''}>${nome}</option>`).join('');
+    const rows=(lista||[]).map(f=>`<tr><td class="tl">${escHtml(f.nome||'—')}</td><td>${eur(f.valor)}</td>
+      <td class="tl">${f.recebido?'<span class="badge ok">Recebido</span>':'<span class="badge pend">Não recebido</span>'}</td>
+      <td>${f.dataRecebimento?new Date(f.dataRecebimento).toLocaleDateString('pt-PT'):'—'}</td>
+      <td>${f.recebido?`<button class="btn btn-secondary btn-sm" onclick="_desmarcarFaturaRecebida('${escJs(f.id)}')">↩ Desmarcar</button>`:
+        `<button class="btn btn-success btn-sm" onclick="_marcarFaturaRecebida('${escJs(f.id)}')">✓ Marcar como recebido</button>`}</td></tr>`).join('');
+    el.innerHTML=`<div class="section-header" style="gap:10px;flex-wrap:wrap"><h2>🧾 Faturas a Receber — ${MESES[periodo.mes-1]}</h2>
+      <div style="display:flex;gap:8px;margin-left:auto"><select id="iva-fat-ano" onchange="_alterarPeriodoFaturas()">${opAnos}</select>
+      <select id="iva-fat-mes" onchange="_alterarPeriodoFaturas()">${opMeses}</select></div></div>
+      <div class="section-body" style="overflow:auto"><table class="resumo-table"><thead><tr><th class="tl">Fatura</th><th>Valor</th><th class="tl">Status</th><th>Data</th><th></th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="5" style="color:var(--txt3)">Sem faturas emitidas neste mês.</td></tr>'}</tbody></table></div>`;
+  });
+}
+function _alterarPeriodoFaturas(){
+  const ano=document.getElementById('iva-fat-ano'),mes=document.getElementById('iva-fat-mes');
+  if(ano&&mes)_carregarFaturasAReceber('iva-faturas',ano.value,mes.value);
+}
+function _marcarFaturaRecebida(id){const agora=new Date();const data=[agora.getFullYear(),String(agora.getMonth()+1).padStart(2,'0'),String(agora.getDate()).padStart(2,'0')].join('-');
+  gs('marcarFaturaRecebida',{id,dataRecebimento:data},()=>{toast('Fatura recebida ✓');const p=S.ivaFaturasPeriodo||{};_carregarFaturasAReceber('iva-faturas',p.ano,p.mes);});}
+function _desmarcarFaturaRecebida(id){gs('desmarcarFaturaRecebida',{id},()=>{toast('Recebimento desmarcado');const p=S.ivaFaturasPeriodo||{};_carregarFaturasAReceber('iva-faturas',p.ano,p.mes);});}
+
+function alternarTipoDespesa() {
+  const futura = document.getElementById('da-tipo').value === 'futura';
+  document.getElementById('da-data-paga-grupo').style.display = futura ? 'none' : '';
+  document.getElementById('da-data-prevista-grupo').style.display = futura ? '' : 'none';
+}
+
+function submeterDespesa() {
+  const futura = document.getElementById('da-tipo').value === 'futura';
+  const catId = document.getElementById('da-cat').value;
+  const cat = (S.categorias||[]).find(c => c.id === catId);
+  const val = document.getElementById('da-valor').value;
+  if (val === '') { toast('Valor obrigatório', 'err'); return; }
+  if (num(val) < 0) { toast('O valor não pode ser negativo', 'err'); return; }
+  if (futura && !document.getElementById('da-data-prevista').value) { toast('Data prevista obrigatória', 'err'); return; }
+  const btn = document.getElementById('da-submit');
+  if (btn) { btn.disabled = true; btn.textContent = 'A guardar…'; }
+  gs(futura ? 'registarDespesaFutura' : 'registarDespesa', {
+    categoriaId: catId, categoriaNome: cat ? cat.nome : catId,
+    descricao: document.getElementById('da-desc').value,
+    valor: val, data: document.getElementById('da-data').value,
+    dataPrevista: document.getElementById('da-data-prevista').value,
+    funcionario: document.getElementById('da-func').value,
+    notas: document.getElementById('da-notas').value
+  }, () => {
+    toast(futura ? 'Despesa futura registrada ✓' : 'Despesa registrada ✓');
+    document.getElementById('da-desc').value = '';
+    document.getElementById('da-valor').value = '';
+    document.getElementById('da-notas').value = '';
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Registrar Despesa'; }
+    if (futura) _carregarDespesasFuturas();
+    _carregarResumoMensal(); // atualiza cards + comparativo com a despesa nova
+  });
+}
+
+function _dataInput(valor) {
+  return valor ? String(valor).substring(0,10) : '';
+}
+
+function _carregarDespesasFuturas() {
+  const el = document.getElementById('rm-futuras');
+  if (!el) return;
+  gs('getDespesasFuturas', null, lista => {
+    const cats = (S.categorias || []).filter(c => c.tipo !== 'Salario');
+    const rows = (lista || []).map(d => {
+      const options = cats.map(c => `<option value="${escHtml(c.id)}" ${String(c.id)===String(d.categoriaId)?'selected':''}>${escHtml(c.nome)}</option>`).join('');
+      return `<tr>
+        <td><input id="df-desc-${escHtml(d.id)}" value="${escHtml(d.descricao || '')}"></td>
+        <td><input type="number" min="0" step="0.01" id="df-val-${escHtml(d.id)}" value="${num(d.valor)}" style="width:100px"></td>
+        <td><select id="df-cat-${escHtml(d.id)}">${options}</select></td>
+        <td><input type="date" id="df-data-${escHtml(d.id)}" value="${escHtml(_dataInput(d.dataPrevista))}"></td>
+        <td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" onclick="_salvarDespesaFutura('${escJs(d.id)}')">💾</button> <button class="btn btn-success btn-sm" onclick="_pagarDespesaFutura('${escJs(d.id)}')">✓ Pagar</button> <button class="btn btn-danger btn-sm" onclick="_excluirDespesaFutura('${escJs(d.id)}')">🗑</button></td>
+      </tr>`;
+    }).join('');
+    el.innerHTML = `<div class="section"><div class="section-header"><h2>🔮 Despesas Futuras</h2><span class="badge">fluxo v1</span></div><div class="section-body" style="overflow-x:auto">
+      <table class="resumo-table"><thead><tr><th>Descrição</th><th>Valor</th><th>Categoria</th><th>Data prevista</th><th></th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="5" class="no-data">Nenhuma despesa futura pendente.</td></tr>'}</tbody></table></div></div>`;
+  });
+}
+
+function _dadosDespesaFutura(id) {
+  const catId = document.getElementById('df-cat-' + id).value;
+  const cat = (S.categorias || []).find(c => String(c.id) === String(catId));
+  return {id, descricao:document.getElementById('df-desc-' + id).value,
+    valor:document.getElementById('df-val-' + id).value, categoriaId:catId,
+    categoriaNome:cat ? cat.nome : '', dataPrevista:document.getElementById('df-data-' + id).value};
+}
+
+function _salvarDespesaFutura(id) {
+  gs('atualizarDespesaFutura', _dadosDespesaFutura(id), () => { toast('Despesa futura atualizada ✓'); _carregarDespesasFuturas(); });
+}
+
+function _excluirDespesaFutura(id) {
+  if (!confirm('Excluir esta despesa futura?')) return;
+  gs('removerDespesaFutura', id, () => { toast('Despesa futura excluída'); _carregarDespesasFuturas(); });
+}
+
+function _pagarDespesaFutura(id) {
+  const dataPagamento = prompt('Data do pagamento:', new Date().toISOString().split('T')[0]);
+  if (!dataPagamento) return;
+  gs('marcarDespesaFuturaPaga', {id, dataPagamento}, () => {
+    toast('Despesa futura marcada como paga ✓');
+    _carregarDespesasFuturas(); _carregarResumoMensal();
+  });
+}
+
+// Widget "Contas a pagar este mês" dentro do Resumo Mensal — atalho para o
+// Menu Fornecedores, sem sair da página.
+function _carregarContasDoMesResumo() {
+  const rm = S.resumoMensal;
+  const el = document.getElementById('rm-contas');
+  if (!el) return;
+  gs('getPagamentosDoMes', { ano: rm.ano, mes: rm.mes }, dados => {
+   gs('getComponentesSalariais',{ano:rm.ano,mes:rm.mes},componentes=>{
+    const autos = Array.isArray(componentes) ? componentes : [];
+    if ((!dados.lista || !dados.lista.length) && !autos.length) { el.innerHTML = ''; return; }
+
+    // Obrigações automáticas (DUC/TSU) — dos salários do mês anterior,
+    // pagam-se até dia 11. Marcar pago só regista o estado (não cria
+    // despesa — o valor já está no Custo Total do mês dos salários).
+    // Aparecem SEMPRE que houver salários lançados no mês de referência,
+    // mesmo a €0,00 — um valor a zero é normalmente sinal de que esse mês
+    // ainda tem dados antigos/por reimportar, e é melhor mostrar isso do
+    // que a linha desaparecer sem explicação.
+    const autoRows = autos.map(o => {
+      const zero = !o.pago && o.valor <= 0.004;
+      return `
+      <tr${zero ? ' style="opacity:.6"' : ''}>
+        <td>—</td>
+        <td class="tl">${escHtml(o.label)}${o.nome?' — '+escHtml(o.nome):''} <span class="badge" style="margin-left:6px;background:rgba(79,142,247,.14);color:var(--accent)">ref. ${escHtml(o.periodoReferencia)}</span></td>
+        <td>${o.pago ? eur(o.valorPago) : eur(o.valor)}</td>
+        <td class="tl">${o.pago ? '<span class="badge ok">✓ Pago</span>' : '<span class="badge pend">Pendente</span>'}</td>
+        <td style="white-space:nowrap">${o.pago
+          ? `<button class="btn btn-secondary btn-sm" onclick="_desmarcarComponenteSalario('${escJs(o.chave)}')">↩ Desmarcar</button>`
+          : `<button class="btn btn-success btn-sm" onclick="_marcarComponenteSalario('${escJs(o.chave)}','${escJs(o.periodoReferencia)}','${escJs(o.label)}',${num(o.valor)})">✓ Marcar pago</button>`}</td>
+      </tr>`;
+    }).join('');
+
+    const rows = (dados.lista||[]).map(p => `
+      <tr>
+        <td>${p.diaReal}</td>
+        <td class="tl">${p.fornecedor ? escHtml(p.fornecedor) + ' — ' : ''}${escHtml(p.categoria)}</td>
+        <td>${p.pago ? eur(p.valorPago) : `<input type="number" min="0.01" step="0.01" id="pgmes-val-${escHtml(p.id)}" value="${num(p.valorPadrao)}" style="width:110px;text-align:right" title="Valor desta conta apenas para ${escHtml(dados.mesNome)}">`}</td>
+        <td class="tl">${p.pago ? '<span class="badge ok">✓ Pago</span>' : '<span class="badge pend">Pendente</span>'}</td>
+        <td style="white-space:nowrap">${p.pago
+          ? `<button class="btn btn-secondary btn-sm" onclick="_desmarcarPagamento('${escJs(p.id)}')">↩ Desmarcar</button>`
+          : `<button class="btn btn-success btn-sm" onclick="_marcarPagamentoDoMes('${escJs(p.id)}','${escJs(p.categoria||'')}','${escJs(p.fornecedor||'')}',${num(p.diaReal)})">✓ Marcar pago</button>`}</td>
+      </tr>`).join('');
+
+    el.innerHTML = `
+      <div class="section">
+        <div class="section-header"><h2>📋 Contas a Pagar — ${escHtml(dados.mesNome)}</h2>
+          <button class="btn btn-secondary btn-sm" onclick="navTo('pagamentos')">Ver fornecedores</button>
+        </div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="resumo-table">
+            <thead><tr><th class="tl">Dia</th><th class="tl">Conta</th><th>Valor</th><th class="tl">Status</th><th></th></tr></thead>
+            <tbody>${autoRows}${rows}</tbody>
+          </table>
+          ${autos.length ? `<div style="margin-top:8px;font-size:11px;color:var(--txt3)">ℹ️ Componentes salariais só entram no saldo depois de marcados como pagos.</div>` : ''}
+        </div>
+      </div>`;
+   });
+  });
+}
+
+function _marcarComponenteSalario(chave,periodoReferencia,label,valorSugerido){
+  const valor=num(valorSugerido);
+  const agora=new Date();
+  const dataPagamento=[agora.getFullYear(),String(agora.getMonth()+1).padStart(2,'0'),String(agora.getDate()).padStart(2,'0')].join('-');
+  gs('marcarComponenteSalarialPago',{chave,periodoReferencia,valor,dataPagamento},()=>{toast('Pagamento registrado ✓');_carregarContasDoMesResumo();_carregarResumoMensal();});
+}
+function _desmarcarComponenteSalario(chave){gs('desmarcarComponenteSalarialPago',{chave},()=>{toast('Pagamento desmarcado');_carregarContasDoMesResumo();_carregarResumoMensal();});}
+
+function _marcarObrigacaoPaga(chave, label, valorSugerido) {
+  const rm = S.resumoMensal;
+  const valor = prompt('Valor pago (€) — ' + label + ':', (valorSugerido||0).toFixed(2));
+  if (valor === null) return;
+  if (valor === '' || num(valor) < 0) { toast('Valor inválido', 'err'); return; }
+  gs('marcarObrigacaoPaga', { ano: rm.ano, mes: rm.mes, chave, valor }, () => {
+    toast('Obrigação marcada como paga ✓');
+    _carregarContasDoMesResumo();
+  });
+}
+
+function _desmarcarObrigacao(chave) {
+  const rm = S.resumoMensal;
+  gs('desmarcarObrigacaoPaga', { ano: rm.ano, mes: rm.mes, chave }, () => {
+    toast('Desmarcado');
+    _carregarContasDoMesResumo();
+  });
+}
+
+function _desmarcarPagamento(pagamentoId) {
+  const rm = S.resumoMensal;
+  gs('desmarcarPagamentoPago', { pagamentoId, ano: rm.ano, mes: rm.mes }, () => {
+    toast('Desmarcado — despesa removida');
+    _carregarContasDoMesResumo();
+    _carregarResumoMensal();
+  });
+}
+
+function _abrirMarcarPago(pagamentoId, categoria, fornecedor, valorPadrao) {
+  const valor = prompt('Valor pago (€) para "' + (fornecedor?fornecedor+' — ':'') + categoria + '":', valorPadrao || '');
+  if (valor === null) return;
+  if (!valor || num(valor) === 0) { toast('Valor obrigatório', 'err'); return; }
+  gs('marcarPagamentoPago', { pagamentoId, categoria, fornecedor, valor }, () => {
+    toast('Conta marcada como paga ✓');
+    _carregarContasDoMesResumo();
+    _carregarResumoMensal();
+  });
+}
+
+function _carregarResumoMensal() {
+  const rm = S.resumoMensal;
+  const cardsEl = document.getElementById('rm-cards');
+  const compEl = document.getElementById('rm-comparativo');
+  if (cardsEl) cardsEl.innerHTML = '<div class="loading"><div class="spinner"></div> Carregando…</div>';
+  if (compEl) compEl.innerHTML = '<div class="loading"><div class="spinner"></div> Carregando…</div>';
+  const detalheEl = document.getElementById('rm-detalhe');
+  if (detalheEl) { detalheEl.style.display = 'none'; detalheEl.innerHTML = ''; }
+
+  gs('getResumoComparativo', { ano: rm.ano, mes: rm.mes }, dados => {
+    const p = dados.periodos;
+    const ultimo = Math.max(0,p.findIndex(x=>parseInt(x.mes)===parseInt(rm.mes)));
+
+    // busca o saldo global (quanto há em conta) para o card "Resultado Global"
+    gs('getDashboard', null, dashData => {
+      const saldoGlobal = (dashData && dashData.saldoAtual !== undefined) ? dashData.saldoAtual : null;
+      if (cardsEl) cardsEl.innerHTML = `
+        <div class="card green"><div class="card-label">Resultado Global</div><div class="card-value">${saldoGlobal!==null?eur(saldoGlobal):'—'}</div><div class="card-sub">Saldo em conta</div></div>
+        <div class="card accent"><div class="card-label">Faturação <span class="rm-mes-lbl">(${p[ultimo].mesNome})</span></div><div class="card-value">${eur(dados.totais.faturacao[ultimo])}</div></div>
+        <div class="card"><div class="card-label">Custo Total <span class="rm-mes-lbl">(${p[ultimo].mesNome})</span></div><div class="card-value">${eur(dados.totais.custoTotal[ultimo])}</div><div class="card-sub">Custo empresa + despesas</div></div>
+        <div class="card ${dados.totais.lucro[ultimo]>=0?'green':'danger'}"><div class="card-label">Resultado <span class="rm-mes-lbl">(${p[ultimo].mesNome})</span></div><div class="card-value">${eur(dados.totais.lucro[ultimo])}</div></div>
+        <div class="card"><div class="card-label">IVA <span class="rm-mes-lbl">(${p[ultimo].mesNome})</span></div><div class="card-value">${eur((dados.totais.ivaFaturado||[])[ultimo])}</div><div class="card-sub">IVA faturado no mês</div></div>`;
+    });
+
+    // lembrete das contas fixas que caem neste mês (Menu Fornecedores)
+    _carregarContasDoMesResumo();
+
+    const headCols = p.map(x => `<th class="rm-mes-lbl">${escHtml(String(x.mesNome||'').substring(0,3))}</th>`).join('');
+    // remove da tabela os totais fixos (Faturação/Custo Total/Resultado — já estão nos cards)
+    // e o "Reembolso (pago no mês)" (já entra nas categorias de despesa)
+    const linhasFiltradas = (dados.linhas||[]).filter(l => !/reembolso.*pago/i.test(l.label||''));
+    const rowsHtml = linhasFiltradas.map(l => `
+      <tr><td>${escHtml(l.label)}</td>${l.valores.map(v => `<td>${v ? eur(v) : ''}</td>`).join('')}</tr>`).join('');
+
+    if (compEl) compEl.innerHTML = `
+      <div class="section">
+        <div class="section-header"><h2>📊 Comparativo Mês</h2></div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="resumo-table">
+            <thead><tr><th>Descrição</th>${headCols}</tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>`;
+  });
+}
+
+function _toggleDetalheMes() {
+  const el = document.getElementById('rm-detalhe');
+  const btn = document.getElementById('rm-detalhe-btn');
+  if (!el) return;
+  if (el.style.display !== 'none' && el.innerHTML) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = '<div class="loading"><div class="spinner"></div> Carregando…</div>';
+  const rm = S.resumoMensal;
+
+  gs('getResumoMensal', { ano: rm.ano, mes: rm.mes }, dados => {
+    if (!dados.temDados) {
+      el.innerHTML = `<div class="section"><div class="section-body" style="text-align:center;padding:40px;color:var(--txt3)">Sem dados registrados para ${MESES[rm.mes-1]} ${rm.ano}.</div></div>`;
+      return;
+    }
+    const invRows = dados.invoices.map(i => `
+      <tr><td>${escHtml(i['Nome'])}</td><td>${eur(i['Taxa_Diaria'])}</td><td>${num(i['Dias'])}</td>
+      <td>${eur(i['Bonus'])}</td><td>${eur(i['IVA_Valor'])}</td><td style="font-weight:700">${eur(i['Total_Invoice'])}</td></tr>`).join('');
+    const salRows = dados.salarios.map(s => `
+      <tr><td>${escHtml(s['Nome'])}</td><td>${eur(s['Salario_Base'])}</td><td>${pct(s['IRS_Pct'])}</td>
+      <td>${eur(s['IRS_Valor'])}</td><td>${eur(s['TSU_Func_Valor'])}</td>
+      <td style="font-weight:700;color:var(--accent2)">${eur(s['Salario_Liquido'])}</td>
+      <td style="font-weight:700">${eur(s['Custo_Total_Empresa'])}</td></tr>`).join('');
+    const despRows = list => list.map(d => `
+      <tr><td>${escHtml(d['Categoria_Nome'])}</td><td>${escHtml(d['Descricao']||'—')}</td><td style="font-weight:700">${eur(d['Valor'])}</td></tr>`).join('');
+
+    el.innerHTML = `
+      ${dados.invoices.length ? `
+      <div class="section">
+        <div class="section-header"><h2>🧾 Faturação</h2></div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="resumo-table">
+            <thead><tr><th>Funcionário</th><th>Taxa Diária</th><th>Dias</th><th>Bônus</th><th>IVA</th><th>Total</th></tr></thead>
+            <tbody>${invRows}</tbody>
+          </table>
+        </div>
+      </div>` : ''}
+      ${dados.salarios.length ? `
+      <div class="section">
+        <div class="section-header"><h2>💼 Salários</h2></div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="resumo-table">
+            <thead><tr><th>Funcionário</th><th>Base</th><th>IRS%</th><th>IRS</th><th>TSU Func.</th><th>Líquido</th><th>Custo Empresa</th></tr></thead>
+            <tbody>${salRows}</tbody>
+          </table>
+        </div>
+      </div>` : ''}
+      ${dados.despesasFixas.length ? `
+      <div class="section">
+        <div class="section-header"><h2>📌 Custos Fixos</h2></div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="resumo-table"><thead><tr><th class="tl">Categoria</th><th class="tl">Descrição</th><th>Valor</th></tr></thead>
+          <tbody>${despRows(dados.despesasFixas)}</tbody></table>
+        </div>
+      </div>` : ''}
+      ${dados.despesasBudget.length ? `
+      <div class="section">
+        <div class="section-header"><h2>📦 Budget Variável</h2></div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="resumo-table"><thead><tr><th class="tl">Categoria</th><th class="tl">Descrição</th><th>Valor</th></tr></thead>
+          <tbody>${despRows(dados.despesasBudget)}</tbody></table>
+        </div>
+      </div>` : ''}
+      ${dados.despesasAvulsas.length ? `
+      <div class="section">
+        <div class="section-header"><h2>🧾 Despesas Avulsas / Reembolsos</h2></div>
+        <div class="section-body" style="overflow-x:auto">
+          <table class="resumo-table"><thead><tr><th class="tl">Categoria</th><th class="tl">Descrição</th><th>Valor</th></tr></thead>
+          <tbody>${despRows(dados.despesasAvulsas)}</tbody></table>
+        </div>
+      </div>` : ''}
+    `;
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// REEMBOLSOS
+// ════════════════════════════════════════════════════════════
+function renderReembolso() {
+  const m = document.getElementById('main');
+  const hoje = new Date().toISOString().split('T')[0];
+  m.innerHTML = `
+    <div class="page-header">
+      <div><h1>Reembolsos</h1><p>Fila de pendências — assim que pago, vira despesa e some daqui</p></div>
+      <div class="page-header-actions"><button class="btn btn-secondary" onclick="atualizarListaReembolsos()">🔄 Atualizar</button></div>
+    </div>
+
+    <div id="reemb-cards" class="cards">
+      <div class="card warn"><div class="card-label">Total Pendente</div><div class="card-value" id="reemb-total">…</div><div class="card-sub" id="reemb-count">carregando</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><h2>Novo Reembolso</h2></div>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Descrição</label><input type="text" id="re-desc" placeholder="ex: Hotel Beja"></div>
+          <div class="form-group"><label>Valor (€)</label><input type="number" step="0.01" id="re-valor" placeholder="0.00"></div>
+          <div class="form-group"><label>Categoria</label><select id="re-cat"><option value="">Carregando…</option></select></div>
+          <div class="form-group"><label>Funcionário</label><select id="re-func"><option value="">Carregando…</option></select></div>
+          <div class="form-group"><label>Data</label><input type="date" id="re-data" value="${hoje}"></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="submeterReembolso()">💾 Registrar Reembolso</button></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><h2>⏳ Pendentes</h2></div>
+      <div class="section-body" style="overflow-x:auto" id="reemb-tabela"><div class="loading"><div class="spinner"></div> Carregando…</div></div>
+    </div>
+  `;
+
+  // categorias, funcionários e a lista de pendentes carregam todos em paralelo
+  // (não há dependência entre eles — evita esperas em cadeia)
+  gs('getCategorias', null, cats => {
+    S.reembCache.cats = cats;
+    const catOpts = cats.filter(c => c.tipo !== 'Salario').map(c =>
+      `<option value="${escHtml(c.id)}">${escHtml(c.nome)}</option>`).join('');
+    const sel = document.getElementById('re-cat');
+    if (sel) sel.innerHTML = catOpts;
+  });
+  gs('getFuncionarios', null, funcs => {
+    S.reembCache.funcs = funcs;
+    const funcOpts = ['', ...funcs.map(f => f.id)].map((id,i) =>
+      `<option value="${escHtml(id)}">${i===0?'— Nenhum —':escHtml(funcs[i-1].nome)}</option>`).join('');
+    const sel = document.getElementById('re-func');
+    if (sel) sel.innerHTML = funcOpts;
+  });
+  atualizarListaReembolsos();
+}
+
+function _pintarReembolsos(pendentes) {
+  pendentes = Array.isArray(pendentes) ? pendentes : [];
+  const totalEl = document.getElementById('reemb-total');
+  const countEl = document.getElementById('reemb-count');
+  const tabelaEl = document.getElementById('reemb-tabela');
+  const totalPendente = pendentes.reduce((s,r) => s + num(r.valor), 0);
+  if (totalEl) totalEl.textContent = eur(totalPendente);
+  if (countEl) countEl.textContent = `${pendentes.length} item(ns)`;
+  if (!tabelaEl) return;
+
+  if (!pendentes.length) {
+    tabelaEl.innerHTML = '<p style="color:var(--txt3);text-align:center;padding:20px 0">Sem reembolsos pendentes.</p>';
+    return;
+  }
+  const catOpts = selecionada => (S.reembCache.cats||[]).filter(c=>c.tipo!=='Salario').map(c =>
+    `<option value="${escHtml(c.id)}" ${String(c.id)===String(selecionada)?'selected':''}>${escHtml(c.nome)}</option>`).join('');
+  const rows = pendentes.map(r => `
+    <tr>
+      <td>${escHtml(r.descricao)}</td>
+      <td><input type="number" min="0.01" step="0.01" id="re-val-${escHtml(r.id)}" value="${num(r.valor)}" style="width:100px"></td>
+      <td class="tl"><select id="re-cat-${escHtml(r.id)}" style="min-width:150px">${catOpts(r.categoriaId)}</select></td>
+      <td class="tl">${escHtml(r.funcionario||'—')}</td>
+      <td class="tl">${r.dataSolicitacao?new Date(r.dataSolicitacao).toLocaleDateString('pt-PT'):'—'}</td>
+      <td class="tl"><span class="badge pend">Pendente</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-primary btn-sm" onclick="guardarReembolso('${escJs(r.id)}')">💾</button>
+        <button class="btn btn-success btn-sm" onclick="marcarPago('${escJs(r.id)}')">✅</button>
+        <button class="btn btn-secondary btn-sm" onclick="excluirReembolso('${escJs(r.id)}')">✕</button>
+      </td>
+    </tr>`).join('');
+  tabelaEl.innerHTML = `
+    <table class="resumo-table">
+      <thead><tr><th class="tl">Descrição</th><th>Valor</th><th class="tl">Categoria</th><th class="tl">Funcionário</th><th class="tl">Data</th><th class="tl">Status</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function atualizarListaReembolsos() {
+  const tabelaEl = document.getElementById('reemb-tabela');
+  if (tabelaEl) tabelaEl.innerHTML = '<div class="loading"><div class="spinner"></div> Carregando…</div>';
+  gs('getReembolsos', null, _pintarReembolsos);
+}
+
+function submeterReembolso() {
+  const catId = document.getElementById('re-cat').value;
+  const cat = (S.reembCache.cats||[]).find(c => c.id === catId);
+  const val = document.getElementById('re-valor').value;
+  const desc = document.getElementById('re-desc').value;
+  if (!desc) { toast('Descrição obrigatória', 'err'); return; }
+  if (!val || num(val) === 0) { toast('Valor obrigatório', 'err'); return; }
+  const btn = document.querySelector('#re-desc').closest('.section').querySelector('.btn-primary');
+  if (btn) { btn.disabled = true; btn.textContent = 'A guardar…'; }
+  gs('registarReembolso', {
+    descricao: desc, valor: val,
+    categoriaId: catId, categoriaNome: cat ? cat.nome : catId,
+    funcionario: document.getElementById('re-func').value,
+    dataSolicitacao: document.getElementById('re-data').value
+  }, res => {
+    toast('Reembolso registrado ✓');
+    document.getElementById('re-desc').value = '';
+    document.getElementById('re-valor').value = '';
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Registrar Reembolso'; }
+    if (res && Array.isArray(res.pendentes)) _pintarReembolsos(res.pendentes);
+    else atualizarListaReembolsos(); // backend antigo — refaz o pedido
+  });
+}
+
+function marcarPago(id) {
+  gs('marcarReembolsado', {id, dataPagamento:new Date().toISOString().split('T')[0]}, res => {
+    toast('Marcado como pago — despesa criada ✓');
+    if (res && Array.isArray(res.pendentes)) _pintarReembolsos(res.pendentes);
+    else atualizarListaReembolsos();
+  });
+}
+
+function excluirReembolso(id) {
+  if (!confirm('Excluir este reembolso pendente?')) return;
+  gs('removerReembolso', id, res => {
+    toast('Reembolso removido');
+    if (res && Array.isArray(res.pendentes)) _pintarReembolsos(res.pendentes);
+    else atualizarListaReembolsos();
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// RESUMO ANUAL
+// ════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════════
+// ACOMPANHAMENTO DE IVA
+// ════════════════════════════════════════════════════════════
+function renderIVA() {
+  gs('getIVAResumo', null, iva => {
+    S.ivaCache = iva;
+    const m = document.getElementById('main');
+
+    const histRows = iva.historico.map(h => `
+      <tr>
+        <td>${h.trimestre}º Trim. ${h.ano}${h.id===iva.trimestreAtual?' <span class="badge pend" style="margin-left:6px">a declarar</span>':''}${iva.emCurso&&h.id===iva.emCurso.id?' <span class="badge ok" style="margin-left:6px">em curso</span>':''}</td>
+        <td>${eur(h.devido)}</td>
+        <td>${eur(h.credito)}</td>
+        <td style="font-weight:700;color:${h.aReportar>0?'var(--warn)':'var(--accent2)'}">${eur(h.aReportar)}</td>
+      </tr>`).join('');
+
+    const mesesRows = (iva.meses||[]).map(x => `
+      <tr>
+        <td>${x.mesNome} ${x.ano}</td>
+        <td>${eur(x.faturacao)}</td>
+        <td style="font-weight:700">${eur(x.iva)}</td>
+      </tr>`).join('');
+
+    const creditosRows = (iva.creditos||[]).slice().reverse().map(c => `
+      <tr>
+        <td>${escHtml(_formatarPeriodoCredito(c.periodo))}</td>
+        <td class="tl">${escHtml(c.tipo)}</td>
+        <td style="font-weight:700">${eur(c.valor)}</td>
+        <td class="tl">${escHtml(c.notas||'—')}</td>
+        <td><button class="btn btn-secondary btn-sm" onclick="removerCredito('${escJs(c.id)}')">✕</button></td>
+      </tr>`).join('');
+
+    const d = iva.aDeclarar || { trimestre: iva.trimestre, ano: iva.ano, faturacao: iva.faturacao, devido: iva.devido, aReportar: iva.aReportar };
+    const ant = iva.anterior;
+    const lblD = `${d.trimestre}º Trim. ${d.ano}`;
+    const lblA = `${ant.trimestre!==undefined?ant.trimestre+'º Trim. '+ant.ano:String(ant.id||'').replace('T','º Trim. ')}`;
+    const ec = iva.emCurso;
+
+    m.innerHTML = `
+      <div class="page-header">
+        <div><h1>Faturação e IVA</h1><p>Regime trimestral — a declarar agora: <b>${lblD}</b> (fechado)${ec?` · em curso: ${ec.trimestre}º Trim. ${ec.ano}`:''}</p></div>
+      </div>
+
+      <div class="section" style="margin-bottom:24px">
+        <div class="section-body">
+          <div style="display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:12px;overflow-x:auto">
+            <h3 style="grid-column:span 3;margin:0;color:var(--txt2)">Trimestre anterior — ${lblA}</h3>
+            <h3 style="grid-column:span 3;margin:0;color:var(--txt2)">Trimestre atual — ${lblD}</h3>
+            <div class="card"><div class="card-label">Faturação (${lblA})</div><div class="card-value">${eur(ant.faturacao)}</div></div>
+            <div class="card"><div class="card-label">IVA Devido (${lblA})</div><div class="card-value">${eur(ant.devido)}</div></div>
+            <div class="card ${ant.aReportar>0?'warn':''}"><div class="card-label">IVA a Reportar (${lblA})</div><div class="card-value">${eur(ant.aReportar)}</div></div>
+            <div class="card accent"><div class="card-label">Faturação (${lblD})</div><div class="card-value">${eur(d.faturacao)}</div></div>
+            <div class="card"><div class="card-label">IVA Devido (${lblD})</div><div class="card-value">${eur(d.devido)}</div></div>
+            <div class="card ${d.aReportar>0?'warn':'green'}"><div class="card-label">IVA a Reportar (${lblD})</div><div class="card-value">${eur(d.aReportar)}</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="iva-acoes-grid">
+        <div class="section" id="iva-faturas"><div class="loading"><div class="spinner"></div> Carregando…</div></div>
+        <div class="section" style="margin-bottom:0">
+        <div class="section-header"><h2>✅ Marcar Trimestre como Pago — ${lblD}</h2></div>
+        <div class="section-body">
+          <p style="color:var(--txt2);font-size:13px;margin-bottom:14px">Regista o pagamento efetivo do IVA do <b>${lblD}</b> à Finanças — cria uma despesa (Imposto IVA) no mês de hoje. O valor sugerido é o "a reportar" desse trimestre, mas edita se o valor real for diferente.</p>
+          <div class="form-grid">
+            <div class="form-group"><label>Valor Pago (€)</label><input type="number" step="0.01" id="iva-pago-valor" value="${iva.aReportar.toFixed(2)}"></div>
+            <div class="form-group"><label>Data do Pagamento</label><input type="date" id="iva-pago-data" value="${new Date().toISOString().split('T')[0]}"></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-success" onclick="submeterIVAPago()">✓ Marcar como Pago</button></div>
+        </div>
+      </div>
+        <div class="section" style="margin-bottom:0">
+        <div class="section-header"><h2>💳 Lançar Crédito de IVA</h2></div>
+        <div class="section-body">
+          <div class="iva-credito-linha">
+            <div class="form-group"><label>Tipo</label>
+              <select id="iva-tipo" onchange="_atualizarPeriodoCredito()"><option value="trimestral">Trimestral</option><option value="mensal">Mensal</option></select></div>
+            <div class="form-group" id="iva-periodo-wrap"><label>Trimestre</label><select id="iva-periodo"></select></div>
+          </div>
+          <div class="iva-credito-linha">
+            <div class="form-group"><label>Valor do Crédito (€)</label><input type="number" step="0.01" id="iva-valor" placeholder="0.00"></div>
+            <div class="form-group"><label>Notas</label><input type="text" id="iva-notas" placeholder="Opcional — ex: info do contador"></div>
+          </div>
+          <div class="btn-row"><button class="btn btn-primary" onclick="submeterCreditoIVA()">💾 Lançar Crédito</button></div>
+        </div>
+      </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><h2>📌 Créditos Lançados</h2></div>
+        <div class="section-body" style="overflow-x:auto">
+          ${creditosRows ? `
+          <table class="resumo-table">
+            <thead><tr><th class="tl">Período</th><th class="tl">Tipo</th><th>Valor</th><th class="tl">Notas</th><th></th></tr></thead>
+            <tbody>${creditosRows}</tbody>
+          </table>` : '<p style="color:var(--txt3);text-align:center;padding:20px 0">Ainda sem créditos lançados.</p>'}
+        </div>
+      </div>
+
+      <div class="custos-lado-a-lado igual">
+        <div class="section" style="margin-bottom:0">
+          <div class="section-header"><h2>📅 Faturação e IVA por Mês</h2></div>
+          <div class="section-body" style="overflow-x:auto">
+            <table class="resumo-table">
+              <thead><tr><th class="tl">Mês</th><th>Faturação</th><th>IVA Faturado</th></tr></thead>
+              <tbody>${mesesRows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="section" style="margin-bottom:0">
+          <div class="section-header"><h2>📊 Histórico — últimos 4 trimestres</h2></div>
+          <div class="section-body" style="overflow-x:auto">
+            <table class="resumo-table">
+              <thead><tr><th class="tl">Trimestre</th><th>Devido</th><th>Crédito</th><th>A Reportar</th></tr></thead>
+              <tbody>${histRows}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+`;
+
+    _atualizarPeriodoCredito();
+    const hoje=new Date();
+    gs('getAnosFaturas',null,anos=>{
+      S.ivaFaturasAnos=Array.isArray(anos)&&anos.length?anos:[hoje.getFullYear()];
+      _carregarFaturasAReceber('iva-faturas',hoje.getFullYear(),hoje.getMonth()+1);
+    });
+  });
+}
+
+// Troca o seletor de Período entre Trimestres e Meses, consoante o Tipo
+// escolhido no lançamento de crédito de IVA.
+function _atualizarPeriodoCredito() {
+  const iva = S.ivaCache;
+  if (!iva) return;
+  const tipo = document.getElementById('iva-tipo').value;
+  const wrap = document.getElementById('iva-periodo-wrap');
+  if (!wrap) return;
+  if (tipo === 'mensal') {
+    // todos os 12 meses do ano em curso (+ ano anterior, para lançamentos atrasados)
+    const anoAtual = iva.anoEmCurso || new Date().getFullYear();
+    const mesAtual = iva.mesEmCurso || (new Date().getMonth() + 1);
+    let opts = '';
+    [anoAtual, anoAtual - 1].forEach(a => {
+      for (let mm = 1; mm <= 12; mm++) {
+        const pid = String(a) + String(mm).padStart(2, '0');
+        const sel = (a === anoAtual && mm === mesAtual) ? 'selected' : '';
+        opts += `<option value="${pid}" ${sel}>${MESES[mm-1]} ${a}</option>`;
+      }
+    });
+    wrap.innerHTML = `<label>Mês</label><select id="iva-periodo">${opts}</select>`;
+  } else {
+    const opts = iva.historico.map(h =>
+      `<option value="${escHtml(h.id)}" ${h.id===iva.trimestreAtual?'selected':''}>${num(h.trimestre)}º Trimestre ${num(h.ano)}</option>`).join('');
+    wrap.innerHTML = `<label>Trimestre</label><select id="iva-periodo">${opts}</select>`;
+  }
+}
+
+function _formatarPeriodoCredito(periodo) {
+  const p = String(periodo || '');
+  if (/^\d{6}$/.test(p)) { // mensal "AAAAMM"
+    const ano = p.substring(0,4), mes = parseInt(p.substring(4,6));
+    return MESES[mes-1] + ' ' + ano;
+  }
+  const trimestral=p.match(/^(\d{4})T([1-4])$/);
+  return trimestral ? trimestral[2]+'º Trim. '+trimestral[1] : p;
+}
+
+function submeterCreditoIVA() {
+  const valor = document.getElementById('iva-valor').value;
+  if (!valor || num(valor) === 0) { toast('Valor obrigatório', 'err'); return; }
+  gs('guardarCreditoIVA', {
+    periodo: document.getElementById('iva-periodo').value,
+    tipo: document.getElementById('iva-tipo').value,
+    valor, notas: document.getElementById('iva-notas').value
+  }, () => { toast('Crédito lançado ✓'); renderIVA(); });
+}
+
+function removerCredito(id) {
+  gs('removerCreditoIVA', id, () => { toast('Crédito removido'); renderIVA(); });
+}
+
+function submeterIVAPago() {
+  const valor = document.getElementById('iva-pago-valor').value;
+  if (!valor || num(valor) === 0) { toast('Valor obrigatório', 'err'); return; }
+  gs('marcarIVAPago', {
+    valor, data: document.getElementById('iva-pago-data').value,
+    trimestreId: S.ivaCache ? S.ivaCache.trimestreAtual : ''
+  }, () => { toast('IVA marcado como pago ✓'); renderIVA(); });
+}
+
+// ════════════════════════════════════════════════════════════
+// FORNECEDORES — lembrete de fornecedores e datas de pagamento
+// (o "marcar como pago" vive no Resumo Mensal, para não duplicar)
+// ════════════════════════════════════════════════════════════
+function renderPagamentos() {
+  const m = document.getElementById('main');
+  m.innerHTML = `
+    <div class="page-header"><div><h1>Fornecedores</h1><p>Fornecedores e contas recorrentes — para marcar como pago, usa o menu Contas a Pagar</p></div></div>
+
+    <div class="section">
+      <div class="section-header"><h2>➕ Novo Fornecedor / Conta</h2></div>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Fornecedor</label><input type="text" id="pg-fornecedor" placeholder="ex: Fornecedor A"></div>
+          <div class="form-group"><label>Categoria</label>
+            <select id="pg-categoria"><option value="">Carregando…</option></select>
+            <div id="pg-categoria-nova-wrap" style="display:none;margin-top:6px">
+              <input type="text" id="pg-categoria-nova" placeholder="Nome da nova categoria">
+            </div>
+          </div>
+          <div class="form-group"><label>Dia de Vencimento</label><input type="number" min="0" max="31" id="pg-dia" placeholder="1-31 (0 = último dia do mês)"></div>
+          <div class="form-group"><label>Tipo</label>
+            <select id="pg-tipo">
+              <option value="fixo">Fixo — valor igual todos os meses</option>
+              <option value="variavel">Variável — valor muda de mês a mês</option>
+            </select></div>
+          <div class="form-group"><label>Valor Padrão (€, opcional)</label><input type="number" step="0.01" id="pg-valor-padrao" placeholder="0.00"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="submeterPagamento()">💾 Adicionar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><h2>📇 Todos os Fornecedores</h2></div>
+      <div class="section-body" style="overflow-x:auto">
+        <div id="pg-bulk"></div>
+        <div id="pg-todas"><div class="loading"><div class="spinner"></div> Carregando…</div></div>
+      </div>
+    </div>`;
+
+  S.pagamentos.sel = {};
+  S.pagamentos.editId = null;
+  _carregarCategoriasSelectPagamento();
+  _carregarTodasContas();
+}
+
+function _carregarCategoriasSelectPagamento(valorSelecionado) {
+  gs('getCategorias', null, cats => {
+    S.categorias = cats;
+    const sel = document.getElementById('pg-categoria');
+    if (!sel) return;
+    sel.innerHTML = cats.map(c => `<option value="${escHtml(c.nome)}" ${valorSelecionado===c.nome?'selected':''}>${escHtml(c.nome)}</option>`).join('')
+      + `<option value="__nova__">+ Nova categoria…</option>`;
+    sel.onchange = () => {
+      const wrap = document.getElementById('pg-categoria-nova-wrap');
+      if (wrap) wrap.style.display = sel.value === '__nova__' ? 'block' : 'none';
+    };
+  });
+}
+
+function _tipoLabel(t) { return t === 'fixo' ? 'Fixo' : 'Variável'; } // 'budget' antigo mostra como Variável
+
+function _carregarTodasContas() {
+  const el = document.getElementById('pg-todas');
+  if (el) el.innerHTML = '<div class="loading"><div class="spinner"></div> Carregando…</div>';
+  gs('getPagamentos', null, lista => {
+    if (!el) return;
+    S.pagamentos.lista = lista;
+    if (!lista.length) { el.innerHTML = '<p style="color:var(--txt3);text-align:center;padding:20px 0">Sem fornecedores.</p>'; _renderBulkBar(); return; }
+    const catOpts = sel => (S.categorias||[]).map(c =>
+      `<option value="${escHtml(c.nome)}" ${sel===c.nome?'selected':''}>${escHtml(c.nome)}</option>`).join('')
+      + ((S.categorias||[]).some(c=>c.nome===sel)||!sel ? '' : `<option value="${escHtml(sel)}" selected>${escHtml(sel)}</option>`);
+    const sorted = lista.slice().sort((a,b)=>a.dia-b.dia);
+    const rows = sorted.map(p => `
+      <tr>
+        <td class="chk"><input type="checkbox" ${S.pagamentos.sel[p.id]?'checked':''} onchange="_toggleSelPagamento('${escJs(p.id)}',this.checked)"></td>
+        <td class="tl"><input type="text" id="pgr-forn-${escHtml(p.id)}" value="${escHtml(p.fornecedor||'')}" style="width:130px;padding:6px 9px;font-size:13px"></td>
+        <td class="tl"><select id="pgr-cat-${escHtml(p.id)}" style="width:150px;padding:6px 9px;font-size:13px">${catOpts(p.categoria)}</select></td>
+        <td><input type="number" min="0" max="31" id="pgr-dia-${escHtml(p.id)}" value="${num(p.dia)}" title="0 = último dia do mês" style="width:60px;padding:6px 9px;font-size:13px;text-align:right"></td>
+        <td class="tl"><select id="pgr-tipo-${escHtml(p.id)}" style="width:105px;padding:6px 9px;font-size:13px">
+          <option value="fixo" ${p.tipo==='fixo'?'selected':''}>Fixo</option>
+          <option value="variavel" ${p.tipo!=='fixo'?'selected':''}>Variável</option>
+        </select></td>
+        <td><input type="number" step="0.01" id="pgr-val-${escHtml(p.id)}" value="${num(p.valorPadrao)||''}" placeholder="—" style="width:95px;padding:6px 9px;font-size:13px;text-align:right"></td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-primary btn-sm" title="Guardar alterações" onclick="_guardarLinhaPagamento('${escJs(p.id)}')">💾</button>
+          <button class="btn btn-secondary btn-sm" title="Remover" onclick="removerContaFixa('${escJs(p.id)}')">✕</button>
+        </td>
+      </tr>`).join('');
+    el.innerHTML = `
+      <table class="resumo-table">
+        <thead><tr>
+          <th class="chk"><input type="checkbox" onchange="_toggleSelTodos(this.checked)"></th>
+          <th class="tl">Fornecedor</th><th class="tl">Categoria</th><th>Dia</th><th class="tl">Tipo</th><th>Valor Padrão</th><th></th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="margin-top:8px;font-size:11px;color:var(--txt3)">ℹ️ Edita diretamente na linha e carrega 💾 para guardar. Dia 0 = último dia do mês.</div>`;
+    _renderBulkBar();
+  });
+}
+
+// Guarda as alterações feitas inline numa linha da tabela de fornecedores.
+function _guardarLinhaPagamento(id) {
+  gs('guardarPagamento', {
+    id,
+    fornecedor: document.getElementById('pgr-forn-' + id).value,
+    categoria: document.getElementById('pgr-cat-' + id).value,
+    dia: document.getElementById('pgr-dia-' + id).value || 0,
+    tipo: document.getElementById('pgr-tipo-' + id).value,
+    valorPadrao: document.getElementById('pgr-val-' + id).value || 0
+  }, () => {
+    toast('Fornecedor atualizado ✓');
+    _carregarTodasContas();
+  });
+}
+
+// ── Seleção em massa ──────────────────────────────────────────
+function _toggleSelPagamento(id, on) {
+  if (on) S.pagamentos.sel[id] = true; else delete S.pagamentos.sel[id];
+  _renderBulkBar();
+}
+function _toggleSelTodos(on) {
+  S.pagamentos.sel = {};
+  if (on) (S.pagamentos.lista||[]).forEach(p => { S.pagamentos.sel[p.id] = true; });
+  _carregarTodasContasLocal();
+}
+function _carregarTodasContasLocal() {
+  // re-render local (sem ir ao servidor) para refletir checkboxes
+  const lista = S.pagamentos.lista || [];
+  const el = document.getElementById('pg-todas');
+  if (!el || !lista.length) { _renderBulkBar(); return; }
+  el.querySelectorAll('tbody input[type=checkbox]').forEach((cb,i) => {
+    const sorted = lista.slice().sort((a,b)=>a.dia-b.dia);
+    cb.checked = !!S.pagamentos.sel[sorted[i].id];
+  });
+  _renderBulkBar();
+}
+function _renderBulkBar() {
+  const el = document.getElementById('pg-bulk');
+  if (!el) return;
+  const ids = Object.keys(S.pagamentos.sel || {});
+  if (!ids.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `
+    <div class="bulk-bar">
+      <span style="font-size:12px;font-weight:700">${ids.length} selecionado(s)</span>
+      <div class="form-group"><label>Tipo</label>
+        <select id="bulk-tipo"><option value="">— não mudar —</option><option value="fixo">Fixo</option><option value="variavel">Variável</option></select></div>
+      <div class="form-group"><label>Dia</label><input type="number" min="0" max="31" id="bulk-dia" placeholder="—"></div>
+      <div class="form-group"><label>Valor Padrão (€)</label><input type="number" step="0.01" id="bulk-valor" placeholder="—"></div>
+      <button class="btn btn-primary btn-sm" onclick="_aplicarBulkAlterar()">✎ Alterar selecionados</button>
+      <button class="btn btn-secondary btn-sm" onclick="_aplicarBulkRemover()">✕ Remover selecionados</button>
+    </div>`;
+}
+function _aplicarBulkAlterar() {
+  const ids = Object.keys(S.pagamentos.sel || {});
+  if (!ids.length) return;
+  const campos = {
+    tipo: document.getElementById('bulk-tipo').value,
+    dia: document.getElementById('bulk-dia').value,
+    valorPadrao: document.getElementById('bulk-valor').value
+  };
+  if (!campos.tipo && campos.dia === '' && campos.valorPadrao === '') {
+    toast('Preenche pelo menos um campo para alterar', 'err'); return;
+  }
+  gs('atualizarPagamentosEmMassa', { ids, campos }, res => {
+    toast(`${res.alterados} fornecedor(es) alterado(s) ✓`);
+    S.pagamentos.sel = {};
+    _carregarTodasContas();
+  });
+}
+function _aplicarBulkRemover() {
+  const ids = Object.keys(S.pagamentos.sel || {});
+  if (!ids.length) return;
+  if (!confirm(`Remover ${ids.length} fornecedor(es)? Isto não tem desfazer.`)) return;
+  gs('removerPagamentosEmMassa', ids, res => {
+    toast(`${res.removidos} removido(s)`);
+    S.pagamentos.sel = {};
+    _carregarTodasContas();
+  });
+}
+
+// ── Editar um fornecedor (pré-preenche o formulário do topo) ──
+
+function submeterPagamento() {
+  const selCat = document.getElementById('pg-categoria');
+  const criandoNova = selCat.value === '__nova__';
+  const nomeNovaCategoria = document.getElementById('pg-categoria-nova').value.trim();
+
+  if (criandoNova && !nomeNovaCategoria) { toast('Escreve o nome da nova categoria', 'err'); return; }
+  if (!criandoNova && !selCat.value) { toast('Categoria obrigatória', 'err'); return; }
+
+  function guardarComCategoria(categoriaNome) {
+    gs('guardarPagamento', {
+      fornecedor: document.getElementById('pg-fornecedor').value,
+      categoria: categoriaNome,
+      dia: document.getElementById('pg-dia').value || 0,
+      tipo: document.getElementById('pg-tipo').value,
+      valorPadrao: document.getElementById('pg-valor-padrao').value || 0
+    }, () => {
+      toast('Fornecedor adicionado ✓');
+      document.getElementById('pg-fornecedor').value = '';
+      document.getElementById('pg-dia').value = '';
+      document.getElementById('pg-valor-padrao').value = '';
+      document.getElementById('pg-categoria-nova').value = '';
+      document.getElementById('pg-categoria-nova-wrap').style.display = 'none';
+      _carregarCategoriasSelectPagamento();
+      _carregarTodasContas();
+    });
+  }
+
+  if (criandoNova) {
+    gs('criarCategoria', { nome: nomeNovaCategoria, tipo: 'Despesa' }, () => guardarComCategoria(nomeNovaCategoria));
+  } else {
+    guardarComCategoria(selCat.value);
+  }
+}
+
+function removerContaFixa(id) {
+  gs('removerPagamento', id, () => {
+    toast('Fornecedor removido');
+    delete S.pagamentos.sel[id];
+    _carregarTodasContas();
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// CONFIGURAÇÕES
+// ════════════════════════════════════════════════════════════
+function renderConfig() {
+  gs('getConfiguracoes', null, params => {
+    gs('getFuncionarios', null, funcs => {
+      S.config = { parametros: params, funcionarios: funcs };
+      const m = document.getElementById('main');
+
+      const funcRows = funcs.map(f => `
+        <div class="section" style="margin-bottom:16px">
+          <div class="section-header"><h2>${escHtml(f.nome)}</h2></div>
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Nome</label>
+                <input type="text" value="${escHtml(f.nome)}" oninput="updCfgFunc('${escJs(f.id)}','nome',this.value)"></div>
+              <div class="form-group"><label>Salário Base (€)</label>
+                <input type="number" step="0.01" value="${num(f.salarioBase)}" oninput="updCfgFunc('${escJs(f.id)}','salarioBase',this.value)"></div>
+              <div class="form-group"><label>Taxa Diária (€)</label>
+                <input type="number" step="0.01" value="${num(f.taxaDiaria)}" oninput="updCfgFunc('${escJs(f.id)}','taxaDiaria',this.value)"></div>
+              <div class="form-group"><label>Dias Base/Mês</label>
+                <input type="number" value="${num(f.diasBase)}" oninput="updCfgFunc('${escJs(f.id)}','diasBase',this.value)"></div>
+              <div class="form-group"><label>Sub. Alimentação (€/dia)</label>
+                <input type="number" step="0.01" value="${num(f.subAlimRate)}" oninput="updCfgFunc('${escJs(f.id)}','subAlimRate',this.value)"></div>
+              <div class="form-group"><label>Situação Fiscal</label>
+                <select onchange="updCfgFunc('${escJs(f.id)}','situacaoFiscal',this.value)">
+                  <option value="" ${!f.situacaoFiscal?'selected':''}>Selecione…</option>
+                  ${['SOLT_0D','CAS_1T_0D','CAS_2T_0D'].map(s=>
+                    `<option value="${s}" ${f.situacaoFiscal===s?'selected':''}>${s}</option>`).join('')}
+                </select></div>
+              <div class="form-group"><label>Ativo</label>
+                <select onchange="updCfgFunc('${escJs(f.id)}','ativo',this.value==='true')">
+                  <option value="true" ${f.ativo?'selected':''}>Sim</option>
+                  <option value="false" ${!f.ativo?'selected':''}>Não</option>
+                </select></div>
+            </div>
+          </div>
+        </div>`).join('');
+
+      m.innerHTML = `
+        <div class="page-header"><div><h1>Configurações Globais</h1><p>Funcionários e parâmetros do sistema</p></div></div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="cfgTab('funcionarios',this)">👤 Funcionários</button>
+          <button class="tab-btn" onclick="cfgTab('parametros',this)">⚙️ Parâmetros Globais</button>
+          <button class="tab-btn" onclick="cfgTab('categorias',this)">🏷️ Categorias</button>
+          <button class="tab-btn" onclick="cfgTab('factuais',this)">🗃️ Gerenciar Factuais</button>
+        </div>
+        <div id="cfg-funcionarios">
+          <div class="section" style="margin-bottom:18px">
+            <div class="section-header"><h2>➕ Adicionar Funcionário</h2></div>
+            <div class="section-body">
+              <div class="form-grid">
+                <div class="form-group"><label>Nome</label><input type="text" id="cfg-func-nome" placeholder="Nome completo"></div>
+                <div class="form-group"><label>Salário Base (€)</label><input type="number" step="0.01" id="cfg-func-salario" value="0"></div>
+                <div class="form-group"><label>Taxa Diária (€)</label><input type="number" step="0.01" id="cfg-func-taxa" value="0"></div>
+                <div class="form-group"><label>Dias Base/Mês</label><input type="number" id="cfg-func-dias" value="0"></div>
+                <div class="form-group"><label>Sub. Alimentação (€/dia)</label><input type="number" step="0.01" id="cfg-func-sub" value="0"></div>
+                <div class="form-group"><label>Situação Fiscal</label>
+                  <select id="cfg-func-situacao"><option value="" selected>Selecione…</option><option value="SOLT_0D">SOLT_0D</option><option value="CAS_1T_0D">CAS_1T_0D</option><option value="CAS_2T_0D">CAS_2T_0D</option></select></div>
+              </div>
+              <div class="btn-row"><button class="btn btn-primary" onclick="_cfgAdicionarFuncionario()">💾 Adicionar Funcionário</button></div>
+            </div>
+          </div>
+          ${funcRows}
+          <div class="btn-row"><button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar Configurações</button></div>
+        </div>
+        <div id="cfg-parametros" style="display:none">
+          <div class="section" style="margin-bottom:18px">
+            <div class="section-header"><h2>➕ Criar / Atualizar Parâmetro</h2></div>
+            <div class="section-body">
+              <div class="form-grid">
+                <div class="form-group"><label>Chave</label><input type="text" id="cp-par-chave" placeholder="ex: KM_RATE_ANO"></div>
+                <div class="form-group"><label>Valor</label><input type="text" id="cp-par-valor" placeholder="ex: 0.42"></div>
+                <div class="form-group"><label>Descrição (opcional)</label><input type="text" id="cp-par-desc" placeholder="Para que serve"></div>
+              </div>
+              <div class="btn-row"><button class="btn btn-primary" onclick="_cpGuardarParametroNovo()">💾 Guardar Parâmetro</button></div>
+              <div style="margin-top:10px;font-size:11px;color:var(--txt3)">ℹ️ Se a chave já existir, o valor é atualizado; se não, é criado um parâmetro novo.</div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-header"><h2>⚙️ Parâmetros</h2></div>
+            <div class="section-body" style="overflow-x:auto" id="cp-parametros"><div class="loading"><div class="spinner"></div> Carregando…</div></div>
+          </div>
+        </div>
+        <div id="cfg-categorias" style="display:none">
+          <div class="section" style="margin-bottom:18px">
+            <div class="section-header"><h2>➕ Criar Categoria</h2></div>
+            <div class="section-body">
+              <div class="form-grid">
+                <div class="form-group"><label>Nome</label><input type="text" id="cp-cat-nome" placeholder="ex: Marketing"></div>
+                <div class="form-group"><label>Tipo</label><select id="cp-cat-tipo"><option value="Despesa">Despesa</option><option value="Custo_Fixo">Custo Fixo</option><option value="Custo_Variavel">Custo Variável</option></select></div>
+              </div>
+              <div class="btn-row"><button class="btn btn-primary" onclick="_cpCriarCategoria()">💾 Criar Categoria</button></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-header"><h2>🏷️ Categorias</h2></div>
+            <div class="section-body" style="overflow-x:auto" id="cp-categorias"><div class="loading"><div class="spinner"></div> Carregando…</div></div>
+          </div>
+        </div>
+        <div id="cfg-factuais" style="display:none">
+          <div class="section">
+            <div class="section-header"><h2>🗃️ Gerenciar Factuais</h2></div>
+            <div class="section-body">
+              <div class="form-grid">
+                <div class="form-group"><label>Factual</label><select id="fact-tipo" onchange="_carregarFactuais()"><option value="Fact_Despesas">Despesas</option><option value="Fact_Salarios">Salários</option></select></div>
+                <div class="form-group"><label>Ano</label><input id="fact-ano" type="number" value="${new Date().getFullYear()}" onchange="_carregarFactuais()"></div>
+                <div class="form-group"><label>Mês</label><select id="fact-mes" onchange="_carregarFactuais()">${MESES.map((x,i)=>`<option value="${i+1}" ${i===new Date().getMonth()?'selected':''}>${x}</option>`).join('')}</select></div>
+              </div>
+              <div id="fact-tabela" style="overflow-x:auto;margin-top:16px"><p style="color:var(--txt3)">Abra esta aba para carregar as linhas.</p></div>
+            </div>
+          </div>
+        </div>`;
+      _cpCarregarCategorias();
+      _cpCarregarParametros();
+    });
+  });
+}
+
+function cfgTab(tab, el) {
+  document.getElementById('cfg-funcionarios').style.display = tab==='funcionarios'?'':'none';
+  document.getElementById('cfg-parametros').style.display = tab==='parametros'?'':'none';
+  document.getElementById('cfg-categorias').style.display = tab==='categorias'?'':'none';
+  document.getElementById('cfg-factuais').style.display = tab==='factuais'?'':'none';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'factuais') _carregarFactuais();
+}
+
+function _marcarPagamentoDoMes(pagamentoId, categoria, fornecedor, dia) {
+  const rm = S.resumoMensal;
+  const input = document.getElementById('pgmes-val-' + pagamentoId);
+  const valor = input ? input.value : '';
+  if (!valor || num(valor) <= 0) { toast('Valor obrigatório', 'err'); return; }
+  gs('marcarPagamentoPago', { pagamentoId, categoria, fornecedor, valor,
+    ano:rm.ano, mes:rm.mes, dia }, () => {
+    toast('Conta marcada como paga ✓');
+    _carregarContasDoMesResumo();
+    _carregarResumoMensal();
+  });
+}
+
+function _carregarFactuais() {
+  const tipo=document.getElementById('fact-tipo').value, ano=document.getElementById('fact-ano').value,
+    mes=document.getElementById('fact-mes').value, el=document.getElementById('fact-tabela');
+  el.innerHTML='<div class="loading"><div class="spinner"></div> Carregando…</div>';
+  gs('getFactuaisGerenciaveis',{tipo,ano,mes,limite:50},res=>{
+    const linhas=res.linhas||[];
+    if(!linhas.length){el.innerHTML=`<p style="color:var(--txt3);text-align:center;padding:20px">Sem linhas em ${MESES[parseInt(mes)-1]} ${ano}.</p>`;return;}
+    const cats=(S.cpCategorias||[]).filter(c=>c.ativa);
+    const normCat=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const catOpts=r=>{
+      const atual=cats.find(c=>String(c.id)===String(r.ID_Categoria)) || cats.find(c=>normCat(c.nome)===normCat(r.Categoria_Nome));
+      const opts=cats.map(c=>`<option value="${escHtml(c.id)}" ${atual&&String(c.id)===String(atual.id)?'selected':''}>${escHtml(c.nome)}</option>`).join('');
+      return atual?opts:`<option value="" selected data-historica="true">${escHtml(r.Categoria_Nome||r.ID_Categoria||'Categoria histórica')}</option>${opts}`;
+    };
+    const rows=linhas.map(r=>tipo==='Fact_Despesas'?`<tr>
+      <td>${escHtml(r.ID)}</td><td class="tl">${escHtml(r.Categoria_Nome||'—')}</td>
+      <td><select id="fa-cat-${escHtml(r.ID)}" data-original="${escHtml(r.ID_Categoria||'')}">${catOpts(r)}</select></td>
+      <td><input id="fa-desc-${escHtml(r.ID)}" value="${escHtml(r.Descricao||'')}"></td>
+      <td><input type="number" step="0.01" id="fa-val-${escHtml(r.ID)}" value="${num(r.Valor)}"></td>
+      <td><input type="date" id="fa-data-${escHtml(r.ID)}" value="${r.Data_Lancamento?new Date(r.Data_Lancamento).toISOString().split('T')[0]:''}"></td>
+      <td><div class="factual-actions"><button class="btn btn-primary btn-sm" onclick="_guardarFactual('${escJs(r.ID)}')">💾</button><button class="btn btn-secondary btn-sm" onclick="_removerFactual('${escJs(r.ID)}')">✕</button></div></td></tr>`:
+      `<tr><td>${escHtml(r.ID)}</td><td class="tl">${escHtml(r.Nome||r.ID_Funcionario)}</td>
+      ${[['sal','Salario_Base'],['dias','Dias_Trabalhados'],['aci','AC_Inter_Dias'],['acn','AC_Naci_Dias'],['km','KM'],['desc','Desconto'],['irs','IRS_Pct']].map(([p,k])=>`<td><input type="number" step="0.01" id="fa-${p}-${escHtml(r.ID)}" value="${num(r[k])}"></td>`).join('')}
+      <td>${eur(r.Salario_Liquido)}</td>
+      <td><div class="factual-actions"><button class="btn btn-primary btn-sm" onclick="_guardarFactual('${escJs(r.ID)}')">💾</button><button class="btn btn-secondary btn-sm" onclick="_removerFactual('${escJs(r.ID)}')">✕</button></div></td></tr>`).join('');
+    const head=tipo==='Fact_Despesas'?'<th>ID</th><th>Categoria atual</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Data</th><th></th>':'<th>ID</th><th>Funcionário</th><th>Salário bruto</th><th>Dias</th><th>AC Inter</th><th>AC Nacional</th><th>Km</th><th>Desconto</th><th>IRS %</th><th>Salário líquido</th><th></th>';
+    el.innerHTML=`<div style="margin-bottom:10px;font-size:12px;color:var(--txt2)">Mostrando ${MESES[parseInt(mes)-1]} ${ano}.</div><table class="resumo-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table><div style="margin-top:8px;font-size:11px;color:var(--txt3)">Somente campos manuais são editáveis; os totais são recalculados ao guardar.</div>`;
+  });
+}
+
+function _guardarFactual(id){
+  const tipo=document.getElementById('fact-tipo').value;
+  const catEl=tipo==='Fact_Despesas'?document.getElementById('fa-cat-'+id):null;
+  const campos=tipo==='Fact_Despesas'?{Descricao:document.getElementById('fa-desc-'+id).value,Valor:document.getElementById('fa-val-'+id).value,Data_Lancamento:document.getElementById('fa-data-'+id).value}:
+    {Salario_Base:document.getElementById('fa-sal-'+id).value,Dias_Trabalhados:document.getElementById('fa-dias-'+id).value,AC_Inter_Dias:document.getElementById('fa-aci-'+id).value,AC_Naci_Dias:document.getElementById('fa-acn-'+id).value,KM:document.getElementById('fa-km-'+id).value,Desconto:document.getElementById('fa-desc-'+id).value,IRS_Pct:document.getElementById('fa-irs-'+id).value};
+  if(catEl&&catEl.value&&String(catEl.value)!==String(catEl.dataset.original))campos.ID_Categoria=catEl.value;
+  gs('atualizarFactual',{tipo,id,campos},()=>{toast('Linha atualizada ✓');_carregarFactuais();});
+}
+
+function _removerFactual(id){
+  const tipo=document.getElementById('fact-tipo').value;
+  if(!confirm(`Excluir a linha ${id} de ${tipo}?`))return;
+  gs('removerFactual',{tipo,id},()=>{toast('Linha removida ✓');_carregarFactuais();});
+}
+
+function updCfgFunc(id, campo, val) {
+  const f = S.config.funcionarios.find(f => f.id === id);
+  if (f) f[campo] = val;
+}
+
+function salvarConfig() {
+  gs('guardarConfiguracoes', S.config, () => toast('Configurações salvas ✓'));
+}
+
+function _cfgAdicionarFuncionario() {
+  const nome = document.getElementById('cfg-func-nome').value.trim();
+  if (!nome) { toast('Nome obrigatório', 'err'); return; }
+  const dados = {
+    nome,
+    salarioBase: document.getElementById('cfg-func-salario').value,
+    taxaDiaria: document.getElementById('cfg-func-taxa').value,
+    diasBase: document.getElementById('cfg-func-dias').value,
+    subAlimRate: document.getElementById('cfg-func-sub').value,
+    situacaoFiscal: document.getElementById('cfg-func-situacao').value
+  };
+  gs('adicionarFuncionario', dados, res => {
+    if (!res || !res.ok) { toast((res && res.erro) || 'Não foi possível adicionar o funcionário', 'err'); return; }
+    toast('Funcionário adicionado ✓');
+    renderConfig();
+  });
+}
+
+function guardarReembolso(id) {
+  const catId = document.getElementById('re-cat-' + id).value;
+  const cat = (S.reembCache.cats||[]).find(c => String(c.id) === String(catId));
+  gs('atualizarReembolso', {id, valor:document.getElementById('re-val-' + id).value,
+    categoriaId:catId, categoriaNome:cat?cat.nome:''}, res => {
+    toast('Reembolso atualizado ✓');
+    _pintarReembolsos(res.pendentes || []);
+  });
+}
+
+function _cpCarregarCategorias() {
+  const el = document.getElementById('cp-categorias');
+  gs('getCategoriasTodas', null, cats => {
+    if (!el) return;
+    S.cpCategorias = cats;
+    if (!cats.length) { el.innerHTML = '<p style="color:var(--txt3);text-align:center;padding:16px 0">Sem categorias.</p>'; return; }
+    const rows = cats.map(c => `
+      <tr style="${c.ativa?'':'opacity:.5'}">
+        <td class="tl">${escHtml(c.nome)}</td>
+        <td class="tl">${escHtml(c.tipo || '—')}</td>
+        <td class="tl">${c.ativa ? '<span class="badge ok">Ativa</span>' : '<span class="badge no">Inativa</span>'}</td>
+        <td><button class="btn btn-secondary btn-sm" title="${c.ativa?'Desativar':'Ativar'}" onclick="_cpToggleCategoria('${escJs(c.id)}',${c.ativa?'false':'true'})">${c.ativa?'⏸':'▶'}</button></td>
+      </tr>`).join('');
+    el.innerHTML = `
+      <table class="resumo-table">
+        <thead><tr><th class="tl">Nome</th><th class="tl">Tipo</th><th class="tl">Estado</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="margin-top:8px;font-size:11px;color:var(--txt3)">ℹ️ Não é possível renomear categorias — o nome é usado como chave nas despesas e no comparativo; renomear partiria o histórico. ⏸ desativa, ▶ reativa.</div>`;
+  });
+}
+
+function _cpToggleCategoria(id, ativa) {
+  gs('setCategoriaAtiva', { id, ativa: ativa === true || ativa === 'true' }, () => {
+    toast('Categoria atualizada ✓');
+    _cpCarregarCategorias();
+  });
+}
+
+function _cpCriarCategoria() {
+  const nome = document.getElementById('cp-cat-nome').value.trim();
+  if (!nome) { toast('Nome obrigatório', 'err'); return; }
+  gs('criarCategoria', { nome, tipo: document.getElementById('cp-cat-tipo').value }, res => {
+    toast(res.jaExistia ? 'Categoria já existia' : 'Categoria criada ✓');
+    document.getElementById('cp-cat-nome').value = '';
+    _cpCarregarCategorias();
+  });
+}
+
+function _cpCarregarParametros() {
+  const el = document.getElementById('cp-parametros');
+  gs('getParametrosCompletos', null, pars => {
+    if (!el) return;
+    if (!pars.length) { el.innerHTML = '<p style="color:var(--txt3);text-align:center;padding:16px 0">Sem parâmetros.</p>'; return; }
+    const rows = pars.map((p,i) => `
+      <tr>
+        <td class="tl" style="font-weight:700">${escHtml(p.chave)}</td>
+        <td><input type="text" id="cp-par-v-${i}" value="${escHtml(p.valor)}" style="width:110px;padding:6px 9px;font-size:13px;text-align:right"></td>
+        <td class="tl" style="font-size:11px;color:var(--txt3);max-width:220px">${escHtml(p.descricao || '—')}</td>
+        <td><button class="btn btn-primary btn-sm" onclick="_cpGuardarParametro('${escJs(p.chave)}',${i})">💾</button></td>
+      </tr>`).join('');
+    el.innerHTML = `
+      <table class="resumo-table">
+        <thead><tr><th class="tl">Chave</th><th>Valor</th><th class="tl">Descrição</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  });
+}
+
+function _cpGuardarParametro(chave, i) {
+  const valor = document.getElementById('cp-par-v-' + i).value;
+  gs('guardarParametro', { chave, valor }, () => {
+    toast(chave + ' guardado ✓');
+    _cpCarregarParametros();
+  });
+}
+
+function _cpGuardarParametroNovo() {
+  const chave = document.getElementById('cp-par-chave').value.trim();
+  const valor = document.getElementById('cp-par-valor').value;
+  if (!chave) { toast('Chave obrigatória', 'err'); return; }
+  if (valor === '') { toast('Valor obrigatório', 'err'); return; }
+  gs('guardarParametro', { chave, valor, descricao: document.getElementById('cp-par-desc').value }, res => {
+    toast(res.criado ? 'Parâmetro criado ✓' : 'Parâmetro atualizado ✓');
+    document.getElementById('cp-par-chave').value = '';
+    document.getElementById('cp-par-valor').value = '';
+    document.getElementById('cp-par-desc').value = '';
+    _cpCarregarParametros();
+  });
+}
+
+function _carregarIdentidadeEmpresa() {
+  gs('getIdentidadeEmpresa', null, identidade => {
+    const el = document.getElementById('empresa-nome');
+    if (el) el.textContent = identidade && identidade.nome ? identidade.nome : 'Minha Empresa';
+  });
+}
+
+window.onload = () => {
+  _carregarIdentidadeEmpresa();
+  gs('getAnosDisponiveis', null, anos => {
+    S.anos = Array.isArray(anos) ? anos : [new Date().getFullYear()];
+    gs('getConfiguracoes', null, params => {
+      S.ivaPct = Number.isFinite(parseFloat(params && params.IVA_PCT)) ? parseFloat(params.IVA_PCT) : 0;
+      navTo('dashboard');
+    });
+  });
+};
+</script>
+</body>
+</html>

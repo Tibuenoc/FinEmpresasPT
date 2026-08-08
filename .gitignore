@@ -1,0 +1,9 @@
+.clasp.json
+.clasprc.json
+node_modules/
+.superpowers/
+backups/
+exports/
+*.csv
+*.xlsx
+src/Insert_*.gs

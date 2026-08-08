@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Instalação do FinEmpresasPT</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f3;
+      --surface: #ffffff;
+      --surface-2: #edf3ed;
+      --ink: #17211b;
+      --muted: #59665d;
+      --line: #d7dfd7;
+      --accent: #176b4d;
+      --accent-strong: #0e4d36;
+      --warning: #7a4c00;
+      --warning-bg: #fff4d6;
+      --radius: 16px;
+      --shadow: 0 14px 38px rgba(27, 55, 39, .09);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #dceee3 0, transparent 34rem), var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--accent-strong); }
+    button, input { font: inherit; }
+    .shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    .hero { padding: 64px 0 34px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { max-width: 760px; margin: 0; font-size: clamp(2.25rem, 7vw, 4.8rem); line-height: 1.02; letter-spacing: -.045em; }
+    .lede { max-width: 720px; margin: 22px 0 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.22rem); }
+    .hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 9px 16px;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .button.secondary { background: transparent; color: var(--accent-strong); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; align-items: start; padding-bottom: 80px; }
+    main, aside { min-width: 0; }
+    .notice, .checklist, details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .notice { margin-bottom: 20px; padding: 18px 20px; }
+    .notice strong { display: block; margin-bottom: 4px; color: var(--warning); }
+    .notice.warning { border-color: #e8ce8d; background: var(--warning-bg); }
+    details { margin-bottom: 14px; overflow: clip; }
+    summary {
+      display: flex;
+      min-height: 72px;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      cursor: pointer;
+      font-size: 1.08rem;
+      font-weight: 800;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; margin-left: auto; color: var(--accent); font-size: 1.45rem; }
+    details[open] summary::after { content: "−"; }
+    .number {
+      display: inline-grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--accent-strong);
+      font-size: .9rem;
+    }
+    .step { border-top: 1px solid var(--line); padding: 8px 20px 22px; }
+    .step h3 { margin: 22px 0 6px; font-size: 1rem; }
+    .step ol, .step ul { padding-left: 23px; }
+    .step li + li { margin-top: 8px; }
+    .code-wrap { position: relative; margin: 12px 0; }
+    pre {
+      margin: 0;
+      overflow-x: auto;
+      border-radius: 12px;
+      padding: 18px 96px 18px 18px;
+      background: #102018;
+      color: #eef8f1;
+      font: .9rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .copy {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      min-height: 36px;
+      border: 1px solid #5e7567;
+      border-radius: 9px;
+      padding: 6px 10px;
+      background: #eef8f1;
+      color: #102018;
+      cursor: pointer;
+      font-weight: 750;
+    }
+    code { border-radius: 5px; padding: .1em .32em; background: var(--surface-2); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    pre code { padding: 0; background: transparent; }
+    .checklist { position: sticky; top: 20px; padding: 20px; }
+    .checklist h2 { margin: 0 0 4px; font-size: 1.05rem; }
+    .checklist p { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+    .check-row { display: grid; grid-template-columns: 22px 1fr; gap: 9px; align-items: start; margin: 11px 0; cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); }
+    .check-row input:checked + span { color: var(--muted); text-decoration: line-through; }
+    .progress-track { height: 8px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
+    .progress-bar { width: 0; height: 100%; background: var(--accent); transition: width .2s ease; }
+    .progress-label { display: block; margin: 8px 0 14px; color: var(--muted); font-size: .82rem; }
+    .reset { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      max-width: min(360px, calc(100% - 36px));
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: #102018;
+      color: white;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    footer { padding: 0 0 42px; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 820px) {
+      .hero { padding-top: 42px; }
+      .layout { grid-template-columns: 1fr; }
+      aside { order: -1; }
+      .checklist { position: static; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 20px, 1120px); }
+      summary { padding: 14px; }
+      .step { padding: 6px 14px 18px; }
+      pre { padding: 54px 14px 16px; }
+      .copy { left: 9px; right: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero shell">
+    <p class="eyebrow">Guia local e interativo</p>
+    <h1>Instalar o FinEmpresasPT</h1>
+    <p class="lede">Crie a aplicação na sua própria conta Google, configure a planilha e publique um aplicativo da Web privado. Esta página funciona diretamente por <code>file://</code> e não carrega recursos externos.</p>
+    <div class="hero-links">
+      <a class="button" href="#passos">Começar</a>
+      <button class="button secondary" id="expand-all" type="button">Expandir todos os passos</button>
+    </div>
+  </header>
+
+  <div class="layout shell">
+    <main id="passos">
+      <div class="notice warning">
+        <strong>Antes de alterar uma instalação</strong>
+        Faça uma cópia de segurança da planilha. A configuração destina-se a Portugal e deve ser validada por um profissional; o projeto não presta aconselhamento contabilístico, fiscal ou jurídico.
+      </div>
+
+      <details open>
+        <summary><span class="number">1</span>Preparar a conta e a planilha</summary>
+        <div class="step">
+          <ol>
+            <li>Entre na conta Google que será proprietária da instalação.</li>
+            <li>Crie uma planilha vazia no Google Sheets. Se reutilizar uma planilha do projeto, faça primeiro uma cópia.</li>
+            <li>Decida entre a <strong>Instalação manual</strong>, mais simples, e a <strong>Instalação com clasp</strong>, mais prática para atualizar código.</li>
+          </ol>
+          <p>Cada empresa deve ter a sua própria planilha, projeto Apps Script e implantação.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><span class="number">2A</span>Instalação manual</summary>
+        <div class="step">
+          <ol>
+            <li>Na planilha, abra <strong>Extensões → Apps Script</strong>.</li>
+            <li>Crie os scripts <code>Code.gs</code>, <code>Setup.gs</code>, <code>Insert_Categorias.gs</code> e <code>Insert_Parametros.gs</code>.</li>
+            <li>Crie o ficheiro HTML <code>index.html</code>.</li>
+            <li>Nas definições do projeto, ative a apresentação do manifesto e copie <code>src/appsscript.json</code> para <code>appsscript.json</code>.</li>
+            <li>Copie o conteúdo de cada ficheiro de <code>src/</code> para o correspondente no editor e guarde.</li>
+          </ol>
+          <p>O pacote público contém exatamente estes seis ficheiros. Não copie `.clasp.json.example` para o editor.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><span class="number">2B</span>Instalação com clasp</summary>
+        <div class="step">
+          <p>Instale Node.js e Git. Depois execute:</p>
+          <div class="code-wrap">
+            <pre id="cmd-install"><code>npm install -g @google/clasp
+clasp login</code></pre>
+            <button class="copy" type="button" data-copy-target="cmd-install">Copiar</button>
+          </div>
+          <p>Clone o repositório e entre na pasta:</p>
+          <div class="code-wrap">
+            <pre id="cmd-clone"><code>git clone https://github.com/Tibuenoc/FinEmpresasPT.git FinEmpresasPT
+cd FinEmpresasPT</code></pre>
+            <button class="copy" type="button" data-copy-target="cmd-clone">Copiar</button>
+          </div>
+          <ol>
+            <li>Crie a planilha e abra <strong>Extensões → Apps Script</strong> para obter um projeto vinculado.</li>
+            <li>Copie o ID nas definições do projeto.</li>
+            <li>Na raiz do repositório, copie o exemplo de configuração e troque o valor de <code>scriptId</code> pelo seu ID.</li>
+          </ol>
+          <div class="code-wrap">
+            <pre id="cmd-config"><code>cp .clasp.json.example .clasp.json
+# PowerShell: Copy-Item .clasp.json.example .clasp.json</code></pre>
+            <button class="copy" type="button" data-copy-target="cmd-config">Copiar</button>
+          </div>
+          <p>Envie os seis ficheiros de <code>src/</code> e abra o projeto:</p>
+          <div class="code-wrap">
+            <pre id="cmd-push"><code>clasp push
+clasp open</code></pre>
+            <button class="copy" type="button" data-copy-target="cmd-push">Copiar</button>
+          </div>
+          <p>Mantenha `.clasp.json` privado: o ficheiro identifica o seu projeto e já está excluído do Git.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><span class="number">3</span>Configurar nome, saldo e ano</summary>
+        <div class="step">
+          <ol>
+            <li>No editor do Apps Script, selecione <code>setupPlanilha</code> e escolha <strong>Executar</strong>.</li>
+            <li>Indique o nome a mostrar na interface, por exemplo <code>Empresa Exemplo</code>.</li>
+            <li>Indique o saldo inicial. São aceites zero e valores negativos.</li>
+            <li>Indique o ano de referência, como inteiro entre 2000 e 2100.</li>
+          </ol>
+          <p>Cancelar qualquer diálogo termina sem uma instalação parcial. O Setup cria ou completa as 11 abas, mantém dados e colunas adicionais e pode ser repetido sem duplicar referências.</p>
+
+          <h3>Executar os inserts separadamente</h3>
+          <p>O Setup executa ambos automaticamente. Para repor apenas referências, pode chamar cada função de forma independente:</p>
+          <div class="code-wrap">
+            <pre id="cmd-inserts"><code>insertCategorias()
+insertParametros()</code></pre>
+            <button class="copy" type="button" data-copy-target="cmd-inserts">Copiar</button>
+          </div>
+          <p><code>insertCategorias()</code> atualiza categorias genéricas por ID. <code>insertParametros()</code> pergunta apenas o saldo inicial e o ano e atualiza os parâmetros pela chave. Nenhum deles cria funcionários, fornecedores, faturas, salários ou despesas.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><span class="number">4</span>Autorizar o projeto</summary>
+        <div class="step">
+          <ol>
+            <li>Na primeira execução, escolha <strong>Rever permissões</strong>.</li>
+            <li>Selecione a mesma conta que possui a planilha.</li>
+            <li>Confirme que reconhece o seu projeto Apps Script e reveja o acesso pedido à planilha.</li>
+            <li>Num projeto pessoal não validado, use <strong>Avançado</strong> apenas depois dessa confirmação.</li>
+          </ol>
+          <p>Não autorize uma cópia cuja origem, código ou proprietário não tenha verificado.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><span class="number">5</span>Publicar como aplicativo da Web</summary>
+        <div class="step">
+          <ol>
+            <li>Escolha <strong>Implementar → Nova implantação</strong>.</li>
+            <li>Selecione o tipo <strong>Aplicativo da Web</strong> e descreva a versão.</li>
+            <li>Em <strong>Executar como</strong>, escolha o proprietário.</li>
+            <li>Em <strong>Quem tem acesso</strong>, escolha a opção mais restrita disponível, recomendavelmente apenas o proprietário.</li>
+            <li>Implemente, conclua a autorização e guarde a URL num local privado.</li>
+            <li>Abra a URL autenticado e confirme que o nome configurado aparece.</li>
+          </ol>
+          <p>Permitir outras contas é uma decisão de segurança do proprietário e pode dar-lhes acesso aos recursos autorizados pela implantação.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><span class="number">6</span>Atualizar sem perder dados</summary>
+        <div class="step">
+          <ol>
+            <li>Faça uma cópia da planilha em <strong>Ficheiro → Fazer uma cópia</strong>.</li>
+            <li>Obtenha a nova versão com <code>git pull</code> e reveja as notas, ou copie manualmente os novos ficheiros.</li>
+            <li>Execute <code>clasp push</code>, se usar clasp.</li>
+            <li>Execute <code>setupPlanilha</code> para completar a estrutura de forma idempotente.</li>
+            <li>Abra <strong>Implementar → Gerir implementações</strong>, edite a implantação e escolha <strong>Nova versão</strong>.</li>
+            <li>Implemente e teste novamente a URL.</li>
+          </ol>
+          <p>Alterar o código no editor não muda uma implantação versionada até publicar uma nova versão.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><span class="number">7</span>Solução de problemas</summary>
+        <div class="step">
+          <h3>Autorização recusada ou repetida</h3>
+          <p>Confirme a conta proprietária, execute uma função diretamente no editor e reveja as permissões da conta Google. Prossiga apenas se reconhecer o projeto.</p>
+
+          <h3>A URL mostra a versão antiga</h3>
+          <p>Em <strong>Gerir implementações</strong>, edite a implantação e selecione uma <strong>Nova versão</strong>. Guardar ou fazer push não altera sozinho a versão publicada.</p>
+
+          <h3>Aba não encontrada ou coluna inexistente</h3>
+          <p>Faça uma cópia de segurança e execute <code>setupPlanilha</code> outra vez. Não renomeie cabeçalhos canónicos.</p>
+
+          <h3>Erro de `.clasp.json`</h3>
+          <p>Confirme que o ficheiro está na raiz, que o <code>scriptId</code> pertence ao projeto vinculado correto e que <code>rootDir</code> é <code>src</code>. Use <code>clasp login --status</code> para verificar a conta.</p>
+
+          <h3>O Setup não cria abas</h3>
+          <p>Execute-o novamente e preencha os três diálogos. Nome vazio, saldo não numérico e ano fora de 2000–2100 são rejeitados antes da instalação.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><span class="number">8</span>Segurança e limites</summary>
+        <div class="step">
+          <ul>
+            <li>Os dados permanecem na conta Google do instalador, na sua planilha e projeto Apps Script.</li>
+            <li>O código não envia dados para serviços externos.</li>
+            <li>Mantenha privados `.clasp.json`, IDs, URLs de implantação, credenciais e capturas com dados.</li>
+            <li>Restrinja e reveja o acesso à planilha e à implantação.</li>
+            <li>Não existem dados empresariais de exemplo nem suporte oficial contabilístico, fiscal ou jurídico.</li>
+            <li>Valide taxas, prazos e obrigações aplicáveis em Portugal.</li>
+          </ul>
+        </div>
+      </details>
+    </main>
+
+    <aside aria-label="Progresso de instalação">
+      <section class="checklist">
+        <h2>A sua checklist</h2>
+        <p>O progresso fica guardado apenas neste navegador.</p>
+        <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+        <span class="progress-label" id="progress-label" aria-live="polite">0 de 7 concluídos</span>
+        <label class="check-row"><input type="checkbox" data-check="backup"><span>Cópia de segurança feita</span></label>
+        <label class="check-row"><input type="checkbox" data-check="project"><span>Planilha e projeto criados</span></label>
+        <label class="check-row"><input type="checkbox" data-check="files"><span>Seis ficheiros instalados</span></label>
+        <label class="check-row"><input type="checkbox" data-check="setup"><span>Setup concluído</span></label>
+        <label class="check-row"><input type="checkbox" data-check="auth"><span>Permissões revistas</span></label>
+        <label class="check-row"><input type="checkbox" data-check="deploy"><span>Aplicativo publicado</span></label>
+        <label class="check-row"><input type="checkbox" data-check="validate"><span>URL validada</span></label>
+        <button class="reset" id="reset-checklist" type="button">Limpar checklist</button>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="shell">FinEmpresasPT · Guia autocontido · Os dados da instalação pertencem ao utilizador.</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      var storageKey = 'finempresaspt-install-checklist-v1';
+      var checks = Array.prototype.slice.call(document.querySelectorAll('[data-check]'));
+      var progressBar = document.getElementById('progress-bar');
+      var progressLabel = document.getElementById('progress-label');
+      var toast = document.getElementById('toast');
+      var toastTimer;
+
+      function readProgress() {
+        try {
+          return JSON.parse(localStorage.getItem(storageKey) || '{}');
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function saveProgress() {
+        var progress = {};
+        checks.forEach(function (checkbox) {
+          progress[checkbox.getAttribute('data-check')] = checkbox.checked;
+        });
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(progress));
+        } catch (error) {
+          showToast('Não foi possível guardar o progresso neste navegador.');
+        }
+        renderProgress();
+      }
+
+      function renderProgress() {
+        var done = checks.filter(function (checkbox) { return checkbox.checked; }).length;
+        var percentage = checks.length ? Math.round((done / checks.length) * 100) : 0;
+        progressBar.style.width = percentage + '%';
+        progressLabel.textContent = done + ' de ' + checks.length + ' concluídos';
+      }
+
+      function showToast(message) {
+        window.clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.classList.add('show');
+        toastTimer = window.setTimeout(function () { toast.classList.remove('show'); }, 2200);
+      }
+
+      function fallbackCopy(text) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        var copied = false;
+        try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+        document.body.removeChild(area);
+        if (!copied) window.prompt('Copie o texto selecionado:', text);
+        return copied;
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      var stored = readProgress();
+      checks.forEach(function (checkbox) {
+        checkbox.checked = stored[checkbox.getAttribute('data-check')] === true;
+        checkbox.addEventListener('change', saveProgress);
+      });
+      renderProgress();
+
+      document.getElementById('reset-checklist').addEventListener('click', function () {
+        checks.forEach(function (checkbox) { checkbox.checked = false; });
+        try { localStorage.removeItem(storageKey); } catch (error) { /* sem armazenamento */ }
+        renderProgress();
+        showToast('Checklist limpa.');
+      });
+
+      document.getElementById('expand-all').addEventListener('click', function () {
+        var items = Array.prototype.slice.call(document.querySelectorAll('details'));
+        var shouldOpen = items.some(function (item) { return !item.open; });
+        items.forEach(function (item) { item.open = shouldOpen; });
+        this.textContent = shouldOpen ? 'Recolher todos os passos' : 'Expandir todos os passos';
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('[data-copy-target]'), function (button) {
+        button.addEventListener('click', function () {
+          var target = document.getElementById(button.getAttribute('data-copy-target'));
+          copyText(target.innerText).then(function (copied) {
+            showToast(copied ? 'Comando copiado.' : 'Use Ctrl+C ou ⌘C para copiar.');
+          });
+        });
+      });
+    }());
+  </script>
+</body>
+</html>
