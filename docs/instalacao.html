@@ -260,13 +260,13 @@ clasp open</code></pre>
         <div class="step">
           <ol>
             <li>Feche a aba da planilha e abra-a de novo (só na primeira vez, para o menu novo aparecer).</li>
-            <li>No topo da planilha, ao lado de Ficheiro/Editar/Ver, clique no novo menu <strong>FinEmpresasPT</strong> e escolha <strong>Configurar / Executar Setup</strong>.</li>
+            <li>No topo da planilha, ao lado de Ficheiro/Editar/Ver, clique no novo menu <strong>ConfigurarAPP</strong> e escolha <strong>Executar Setup</strong>.</li>
             <li>Indique o nome a mostrar na interface, por exemplo <code>Empresa Exemplo</code>.</li>
             <li>Indique o saldo inicial. São aceites zero e valores negativos.</li>
             <li>Indique o ano de referência, como inteiro entre 2000 e 2100.</li>
           </ol>
-          <p>Cancelar qualquer pergunta mostra um aviso de cancelamento e não cria nada pela metade. O Setup cria ou completa as 11 abas, mantém dados e colunas adicionais, e pode ser repetido sem duplicar referências.</p>
-          <p>Se o menu <strong>FinEmpresasPT</strong> não aparecer, ainda é possível rodar pelo caminho antigo: abra <strong>Extensões → Apps Script</strong>, selecione <code>setupPlanilha</code> na lista de funções e escolha <strong>Executar</strong> — nesse caso, as perguntas aparecem na aba da planilha, não na aba do editor.</p>
+          <p>Cancelar qualquer pergunta mostra um aviso de cancelamento e não cria nada pela metade. O Setup cria ou completa as 11 abas, mantém dados e colunas adicionais, e pode ser repetido sem duplicar referências. No final, o aviso mostra também quantas categorias e parâmetros foram criados ou atualizados — se aparecer sempre "0 criada(s)", confira se os 6 ficheiros de <code>src/</code> foram todos copiados, especialmente <code>Insert_Categorias.gs</code> e <code>Insert_Parametros.gs</code>.</p>
+          <p>Se o menu <strong>ConfigurarAPP</strong> não aparecer, ainda é possível rodar pelo caminho antigo: abra <strong>Extensões → Apps Script</strong>, selecione <code>setupPlanilha</code> na lista de funções e escolha <strong>Executar</strong> — nesse caso, as perguntas aparecem na aba da planilha, não na aba do editor.</p>
           <p>Se testar a função <code>onOpen</code> diretamente pelo editor de código, vai ver o erro "Cannot call SpreadsheetApp.getUi() from this context" — é esperado e inofensivo, pois essa função só funciona quando é a própria planilha que a chama ao abrir. Para testar de verdade, feche a aba da planilha e abra-a de novo.</p>
 
           <h3>Executar os inserts separadamente</h3>
@@ -314,7 +314,7 @@ insertParametros()</code></pre>
           <ol>
             <li>Faça uma cópia da planilha em <strong>Ficheiro → Fazer uma cópia</strong>.</li>
             <li>Obtenha a nova versão: copie manualmente os ficheiros atualizados para o editor, ou (avançado) <code>git pull</code> seguido de <code>clasp push</code>.</li>
-            <li>Use o menu <strong>FinEmpresasPT → Configurar / Executar Setup</strong> na planilha para completar a estrutura, sem apagar nem duplicar nada.</li>
+            <li>Use o menu <strong>ConfigurarAPP → Executar Setup</strong> na planilha para completar a estrutura, sem apagar nem duplicar nada.</li>
             <li>Abra <strong>Implementar → Gerir implementações</strong>, edite a implantação e escolha <strong>Nova versão</strong>.</li>
             <li>Implemente e teste novamente a URL.</li>
           </ol>
@@ -338,7 +338,10 @@ insertParametros()</code></pre>
           <p>Só relevante para quem instalou com clasp. Confirme que o ficheiro está na raiz, que o <code>scriptId</code> pertence ao projeto vinculado correto e que <code>rootDir</code> é <code>src</code>. Use <code>clasp login --status</code> para verificar a conta.</p>
 
           <h3>O Setup não cria abas</h3>
-          <p>A causa mais comum é rodar o Setup pelo editor de código: uma das três perguntas aparece na aba da planilha, não na aba do editor, e expira sozinha como se tivesse sido cancelada. Use o menu <strong>FinEmpresasPT → Configurar / Executar Setup</strong> dentro da própria planilha e responda às perguntas assim que aparecerem. Nome vazio, saldo não numérico e ano fora de 2000–2100 também são rejeitados, com aviso explicando o motivo.</p>
+          <p>A causa mais comum é rodar o Setup pelo editor de código: uma das três perguntas aparece na aba da planilha, não na aba do editor, e expira sozinha como se tivesse sido cancelada. Use o menu <strong>ConfigurarAPP → Executar Setup</strong> dentro da própria planilha e responda às perguntas assim que aparecerem. Nome vazio, saldo não numérico e ano fora de 2000–2100 também são rejeitados, com aviso explicando o motivo.</p>
+
+          <h3>As categorias ou parâmetros não aparecem preenchidos</h3>
+          <p>O aviso final do Setup mostra quantas categorias e parâmetros foram criados ou atualizados. Se mostrar sempre "0 criada(s)", confira se o projeto tem os 6 ficheiros de <code>src/</code>, especialmente <code>Insert_Categorias.gs</code> e <code>Insert_Parametros.gs</code>.</p>
         </div>
       </details>
 

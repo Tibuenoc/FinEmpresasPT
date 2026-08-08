@@ -45,7 +45,7 @@ function _categoriasPrepararAba() {
     );
   }
   sheet.setFrozenRows(1);
-  sheet.getRange(1, 1, 1, normalizados.length).setFontWeight('bold').setBackground('#1f2937');
+  sheet.getRange(1, 1, 1, normalizados.length).setFontWeight('bold').setFontColor('#ffffff').setBackground('#1f2937');
   return sheet;
 }
 

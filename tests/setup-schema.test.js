@@ -49,6 +49,7 @@ function workbook(initial = {}) {
           },
           setDataValidation() { return this; },
           setFontWeight() { return this; },
+          setFontColor() { return this; },
           setBackground() { return this; }
         };
       },

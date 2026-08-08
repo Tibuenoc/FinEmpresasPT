@@ -5,8 +5,8 @@
 function onOpen() {
   try {
     SpreadsheetApp.getUi()
-      .createMenu('FinEmpresasPT')
-      .addItem('Configurar / Executar Setup', 'setupPlanilha')
+      .createMenu('ConfigurarAPP')
+      .addItem('Executar Setup', 'setupPlanilha')
       .addToUi();
   } catch (e) {
     // Sem UI disponível neste contexto (ex.: execução manual de teste); sem efeito.
@@ -62,17 +62,20 @@ function _garantirEstruturaAba(nome, headers, spreadsheet) {
   }
   if (normalizados.length) {
     sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, normalizados.length).setFontWeight('bold').setBackground('#1f2937');
+    sheet.getRange(1, 1, 1, normalizados.length).setFontWeight('bold').setFontColor('#ffffff').setBackground('#1f2937');
   }
   return { sheet, criada, adicionadas, headers: normalizados };
 }
 
 function _aplicarFormatoSetup(sheet, headers) {
   const linhas = Math.max(sheet.getMaxRows() - 1, 1);
+  const ehParametros = sheet.getName() === 'Dim_Parametros';
   const moeda = ['Valor','Valor_Padrao','Valor_Credito','Taxa_Diaria','Subtotal_Dias','Bonus','Bonus_Anual','IVA_Valor','Total_Invoice','Salario_Base','SubAlim_Rate','SubAlim_Total','AC_Inter_Rate','AC_Inter_Total','AC_Naci_Rate','AC_Naci_Total','KM_Rate','KM_Total','Outros_Nao_Trib','Rend_Tributavel','Salario_Bruto','TSU_Emp_Valor','TSU_Func_Valor','IRS_Valor','Salario_Liquido','Custo_Total_Empresa'];
   const datas = ['Data_Registo','Data_Lancamento','Data_Recebimento','Data_Solicitacao','Data_Pagamento','Data_Prevista','Atualizado_Em','AtualizadoEm'];
   headers.forEach((header, index) => {
-    if (moeda.indexOf(header) >= 0) sheet.getRange(2, index + 1, linhas, 1).setNumberFormat('€ #,##0.00');
+    if (moeda.indexOf(header) >= 0 && !(ehParametros && header === 'Valor')) {
+      sheet.getRange(2, index + 1, linhas, 1).setNumberFormat('€ #,##0.00');
+    }
     if (datas.indexOf(header) >= 0) sheet.getRange(2, index + 1, linhas, 1).setNumberFormat('dd/mm/yyyy');
   });
 }
@@ -190,7 +193,11 @@ function setupPlanilha(nomeEmpresa, saldoInicial, saldoInicialAno) {
   SpreadsheetApp.getUi().alert(
     'Setup concluído para "' + nome + '": ' +
     relatorio.criadas.length + ' aba(s) criada(s), ' +
-    relatorio.verificadas.length + ' verificada(s).'
+    relatorio.verificadas.length + ' verificada(s).\n' +
+    'Categorias: ' + relatorio.inserts.categorias.criadas + ' criada(s), ' +
+    relatorio.inserts.categorias.atualizadas + ' atualizada(s).\n' +
+    'Parâmetros: ' + relatorio.inserts.parametros.criadas + ' criado(s), ' +
+    relatorio.inserts.parametros.atualizadas + ' atualizado(s).'
   );
   return Object.assign({ ok: true, nomeEmpresa: nome }, relatorio);
 }

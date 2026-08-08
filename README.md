@@ -94,19 +94,19 @@ O `.clasp.json` contém o identificador da sua instalação e é ignorado pelo G
 Depois de instalar os ficheiros (por qualquer um dos dois caminhos acima), falta um último passo: pedir à aplicação para criar as abas e perguntar o nome da sua empresa.
 
 1. Feche a aba da planilha e abra-a de novo (ou simplesmente atualize a página). Isto é necessário só na primeira vez, para a planilha "perceber" que o código novo foi instalado.
-2. Vai aparecer um novo menu chamado **FinEmpresasPT** no topo da planilha, ao lado de Ficheiro, Editar, Ver, etc. Clique nele e escolha **Configurar / Executar Setup**.
+2. Vai aparecer um novo menu chamado **ConfigurarAPP** no topo da planilha, ao lado de Ficheiro, Editar, Ver, etc. Clique nele e escolha **Executar Setup**.
 3. A aplicação vai fazer três perguntas, uma de cada vez, ali mesmo na planilha:
    - o nome que vai aparecer na aplicação, por exemplo `Empresa Exemplo`;
    - o saldo inicial da empresa — pode ser zero ou até negativo;
    - o ano a que esse saldo se refere (um número entre 2000 e 2100).
-4. Responda às três e confirme cada uma com **OK**. Se cancelar qualquer uma delas, a aplicação avisa que a configuração foi cancelada e não cria nada pela metade — é só voltar ao menu **FinEmpresasPT** e tentar de novo.
-5. No final, aparece um aviso a confirmar quantas abas foram criadas. Pode conferir a lista completa em [`docs/estrutura-dados.md`](docs/estrutura-dados.md).
+4. Responda às três e confirme cada uma com **OK**. Se cancelar qualquer uma delas, a aplicação avisa que a configuração foi cancelada e não cria nada pela metade — é só voltar ao menu **ConfigurarAPP** e tentar de novo.
+5. No final, aparece um aviso a confirmar quantas abas foram criadas e quantas categorias e parâmetros de referência foram criados/atualizados — por exemplo "Categorias: 22 criada(s), 0 atualizada(s)". Se esse aviso mostrar sempre "0 criada(s), 0 atualizada(s)" mesmo numa instalação nova, é sinal de que algo não está certo; confira se os 6 ficheiros de [`src`](src) foram todos copiados. Pode conferir a lista completa de abas em [`docs/estrutura-dados.md`](docs/estrutura-dados.md).
 
 Este Setup pode ser executado novamente sempre que quiser (por exemplo, depois de atualizar o código): ele completa o que faltar sem apagar nem duplicar nada que já exista.
 
-Se, por algum motivo, o menu **FinEmpresasPT** não aparecer, ainda é possível rodar o Setup pelo caminho antigo: abra **Extensões → Apps Script**, selecione `setupPlanilha` na lista de funções (menu suspenso acima do editor) e escolha **Executar**. Note que, por esse caminho, as perguntas aparecem na aba da planilha, não na aba do editor de código — mantenha as duas abas abertas e volte à aba da planilha para respondê-las.
+Se, por algum motivo, o menu **ConfigurarAPP** não aparecer, ainda é possível rodar o Setup pelo caminho antigo: abra **Extensões → Apps Script**, selecione `setupPlanilha` na lista de funções (menu suspenso acima do editor) e escolha **Executar**. Note que, por esse caminho, as perguntas aparecem na aba da planilha, não na aba do editor de código — mantenha as duas abas abertas e volte à aba da planilha para respondê-las.
 
-Se, ao testar diretamente no editor de código, você selecionar a função `onOpen` e clicar em **Executar**, vai ver o erro "Cannot call SpreadsheetApp.getUi() from this context". Isso é esperado e inofensivo: essa função só funciona quando é a própria planilha que a chama ao ser aberta, não quando é executada manualmente no editor. Para testar de verdade se o menu **FinEmpresasPT** foi instalado, feche a aba da planilha e abra-a de novo — não use o botão Executar do editor para isso.
+Se, ao testar diretamente no editor de código, você selecionar a função `onOpen` e clicar em **Executar**, vai ver o erro "Cannot call SpreadsheetApp.getUi() from this context". Isso é esperado e inofensivo: essa função só funciona quando é a própria planilha que a chama ao ser aberta, não quando é executada manualmente no editor. Para testar de verdade se o menu **ConfigurarAPP** foi instalado, feche a aba da planilha e abra-a de novo — não use o botão Executar do editor para isso.
 
 Se precisar de repor só as categorias e os parâmetros padrão (sem mexer nas outras abas), existem duas funções específicas para isso, disponíveis apenas pelo editor de código: `insertCategorias()` atualiza as categorias genéricas, e `insertParametros()` pergunta apenas o saldo inicial e o ano. Nenhuma das duas cria funcionários, fornecedores, faturas, salários ou despesas de exemplo.
 
@@ -139,7 +139,7 @@ Dar acesso a outras contas nesse passo faz com que essas contas passem a ver os 
 Antes de qualquer atualização, faça uma cópia de segurança da planilha em **Ficheiro → Fazer uma cópia**.
 
 1. Consiga a versão mais recente do código: quem instalou manualmente, baixa novamente os ficheiros de `src/` (por exemplo, através da página do repositório no GitHub) e copia o conteúdo atualizado para dentro do editor do Apps Script, substituindo o que já estava lá; quem instalou com `clasp`, roda `git pull` seguido de `clasp push`.
-2. Volte ao menu **FinEmpresasPT** na planilha e escolha **Configurar / Executar Setup** de novo — isto adiciona, sem apagar nem duplicar, qualquer aba ou coluna nova que a atualização tenha trazido.
+2. Volte ao menu **ConfigurarAPP** na planilha e escolha **Executar Setup** de novo — isto adiciona, sem apagar nem duplicar, qualquer aba ou coluna nova que a atualização tenha trazido.
 3. No editor do Apps Script, abra **Implementar → Gerir implementações**, edite a implantação existente e escolha **Nova versão**.
 4. Implemente e abra novamente o link da aplicação para confirmar que a atualização entrou em vigor. Uma implantação antiga continua a mostrar a versão anterior, mesmo que os ficheiros no editor já tenham sido alterados — por isso o passo 3 é sempre necessário.
 
@@ -149,7 +149,7 @@ Nunca apague abas ou dados para atualizar. Se alguma versão exigir um passo esp
 
 ### O Setup termina sem criar nenhuma aba
 
-A causa mais comum: você rodou o Setup pelo editor de código (não pelo menu **FinEmpresasPT**) e uma das três perguntas apareceu na aba da planilha, não na aba do editor — sem responder, ela expira sozinha e a aplicação entende isso como um cancelamento. Volte ao menu **FinEmpresasPT → Configurar / Executar Setup**, mantenha os olhos na aba da planilha e responda às três perguntas (nome, saldo inicial, ano) assim que elas aparecerem. Um nome em branco, um saldo que não seja um número ou um ano fora de 2000–2100 também impedem a instalação — a aplicação avisa qual foi o problema.
+A causa mais comum: você rodou o Setup pelo editor de código (não pelo menu **ConfigurarAPP**) e uma das três perguntas apareceu na aba da planilha, não na aba do editor — sem responder, ela expira sozinha e a aplicação entende isso como um cancelamento. Volte ao menu **ConfigurarAPP → Executar Setup**, mantenha os olhos na aba da planilha e responda às três perguntas (nome, saldo inicial, ano) assim que elas aparecerem. Um nome em branco, um saldo que não seja um número ou um ano fora de 2000–2100 também impedem a instalação — a aplicação avisa qual foi o problema.
 
 ### A autorização falha ou volta a ser pedida
 
@@ -161,7 +161,11 @@ Guardar o código, ou usar `clasp push`, não atualiza sozinho uma implantação
 
 ### Aparece "Aba não encontrada" ou falta uma coluna
 
-Faça primeiro uma cópia de segurança e use o menu **FinEmpresasPT → Configurar / Executar Setup** de novo. Ele repõe as abas e colunas que faltarem, sem apagar dados nem colunas extra que você tenha adicionado. Não renomeie os títulos de coluna definidos em [`docs/estrutura-dados.md`](docs/estrutura-dados.md).
+Faça primeiro uma cópia de segurança e use o menu **ConfigurarAPP → Executar Setup** de novo. Ele repõe as abas e colunas que faltarem, sem apagar dados nem colunas extra que você tenha adicionado. Não renomeie os títulos de coluna definidos em [`docs/estrutura-dados.md`](docs/estrutura-dados.md).
+
+### As categorias ou os parâmetros não aparecem preenchidos
+
+O aviso final do Setup agora mostra quantas categorias e quantos parâmetros foram criados ou atualizados (por exemplo "Categorias: 22 criada(s), 0 atualizada(s)"). Se ele mostrar sempre "0 criada(s), 0 atualizada(s)", confira primeiro se o seu projeto no editor do Apps Script tem exatamente estes 6 ficheiros: `Code.gs`, `Setup.gs`, `Insert_Categorias.gs`, `Insert_Parametros.gs`, `index.html` e `appsscript.json`. Se `Insert_Categorias.gs` ou `Insert_Parametros.gs` estiverem faltando, crie-os e copie o conteúdo correspondente de [`src`](src). Depois, use o menu **ConfigurarAPP → Executar Setup** de novo.
 
 ### O nome da empresa não aparece na aplicação
 

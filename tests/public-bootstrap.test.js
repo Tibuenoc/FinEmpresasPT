@@ -32,6 +32,7 @@ function bootstrap(promptResults = [], initial = {}) {
             return this;
           },
           setFontWeight() { return this; },
+          setFontColor() { return this; },
           setBackground() { return this; }
         };
       },
