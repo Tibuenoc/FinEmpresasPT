@@ -2,6 +2,13 @@
 // Setup.gs — somente estrutura das abas (sem dados de negócio)
 // ============================================================
 
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('FinEmpresasPT')
+    .addItem('Configurar / Executar Setup', 'setupPlanilha')
+    .addToUi();
+}
+
 function _schemaPlanilha() {
   return {
     Dim_Parametros: { headers: ['Chave','Valor','Descricao','Unidade','Atualizado_Em'] },
@@ -122,6 +129,11 @@ function _solicitarValorSetup(mensagem) {
   return { cancelado: false, valor: resposta.getResponseText() };
 }
 
+function _avisarCancelado() {
+  SpreadsheetApp.getUi().alert('Configuração cancelada. Nenhuma alteração foi feita.');
+  return { ok: false, cancelado: true, criadas: [], colunasAdicionadas: {}, verificadas: [] };
+}
+
 function _gravarNomeEmpresa(sheet, nome) {
   const last = sheet.getLastRow();
   const chaves = last >= 2 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
@@ -134,21 +146,19 @@ function _gravarNomeEmpresa(sheet, nome) {
 function setupPlanilha(nomeEmpresa, saldoInicial, saldoInicialAno) {
   const recebeuNome = arguments.length > 0 && typeof nomeEmpresa !== 'undefined';
   const nome = recebeuNome ? _normalizarNomeEmpresa(nomeEmpresa) : _solicitarNomeEmpresa();
-  if (nome === null) {
-    return { ok: false, cancelado: true, criadas: [], colunasAdicionadas: {}, verificadas: [] };
-  }
+  if (nome === null) return _avisarCancelado();
   if (!nome) throw new Error('O nome da empresa é obrigatório.');
 
   let saldoEntrada = saldoInicial;
   if (arguments.length < 2 || typeof saldoEntrada === 'undefined') {
     const respostaSaldo = _solicitarValorSetup('Informe o saldo inicial da empresa:');
-    if (respostaSaldo.cancelado) return { ok: false, cancelado: true, criadas: [], colunasAdicionadas: {}, verificadas: [] };
+    if (respostaSaldo.cancelado) return _avisarCancelado();
     saldoEntrada = respostaSaldo.valor;
   }
   let anoEntrada = saldoInicialAno;
   if (arguments.length < 3 || typeof anoEntrada === 'undefined') {
     const respostaAno = _solicitarValorSetup('Informe o ano de referência do saldo inicial (2000–2100):');
-    if (respostaAno.cancelado) return { ok: false, cancelado: true, criadas: [], colunasAdicionadas: {}, verificadas: [] };
+    if (respostaAno.cancelado) return _avisarCancelado();
     anoEntrada = respostaAno.valor;
   }
   const saldo = _normalizarSaldoInicialSetup(saldoEntrada);
@@ -173,5 +183,10 @@ function setupPlanilha(nomeEmpresa, saldoInicial, saldoInicialAno) {
     parametros: insertParametros(saldo, ano)
   };
   SpreadsheetApp.flush();
+  SpreadsheetApp.getUi().alert(
+    'Setup concluído para "' + nome + '": ' +
+    relatorio.criadas.length + ' aba(s) criada(s), ' +
+    relatorio.verificadas.length + ' verificada(s).'
+  );
   return Object.assign({ ok: true, nomeEmpresa: nome }, relatorio);
 }

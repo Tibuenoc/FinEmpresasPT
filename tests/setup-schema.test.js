@@ -88,7 +88,9 @@ function load(wb, { promptResults = ['Empresa de Teste, Lda.', '0', '2026'] } = 
             getSelectedButton: () => promptResult === null ? 'CANCEL' : 'OK',
             getResponseText: () => promptResult
           };
-        }
+        },
+        alert: () => {},
+        createMenu: () => ({ addItem() { return this; }, addToUi() {} })
       }),
       Button: { OK: 'OK' },
       flush() {},

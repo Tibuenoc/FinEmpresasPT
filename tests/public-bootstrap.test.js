@@ -63,7 +63,9 @@ function bootstrap(promptResults = [], initial = {}) {
             getSelectedButton: () => result === null ? 'CANCEL' : 'OK',
             getResponseText: () => result
           };
-        }
+        },
+        alert: () => {},
+        createMenu: () => ({ addItem() { return this; }, addToUi() {} })
       }),
       Button: { OK: 'OK' },
       flush() {}
