@@ -267,6 +267,7 @@ clasp open</code></pre>
           </ol>
           <p>Cancelar qualquer pergunta mostra um aviso de cancelamento e não cria nada pela metade. O Setup cria ou completa as 11 abas, mantém dados e colunas adicionais, e pode ser repetido sem duplicar referências.</p>
           <p>Se o menu <strong>FinEmpresasPT</strong> não aparecer, ainda é possível rodar pelo caminho antigo: abra <strong>Extensões → Apps Script</strong>, selecione <code>setupPlanilha</code> na lista de funções e escolha <strong>Executar</strong> — nesse caso, as perguntas aparecem na aba da planilha, não na aba do editor.</p>
+          <p>Se testar a função <code>onOpen</code> diretamente pelo editor de código, vai ver o erro "Cannot call SpreadsheetApp.getUi() from this context" — é esperado e inofensivo, pois essa função só funciona quando é a própria planilha que a chama ao abrir. Para testar de verdade, feche a aba da planilha e abra-a de novo.</p>
 
           <h3>Executar os inserts separadamente</h3>
           <p>O Setup executa ambos automaticamente. Para repor apenas referências, pode chamar cada função de forma independente:</p>

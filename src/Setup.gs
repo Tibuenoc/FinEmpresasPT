@@ -3,10 +3,14 @@
 // ============================================================
 
 function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu('FinEmpresasPT')
-    .addItem('Configurar / Executar Setup', 'setupPlanilha')
-    .addToUi();
+  try {
+    SpreadsheetApp.getUi()
+      .createMenu('FinEmpresasPT')
+      .addItem('Configurar / Executar Setup', 'setupPlanilha')
+      .addToUi();
+  } catch (e) {
+    // Sem UI disponível neste contexto (ex.: execução manual de teste); sem efeito.
+  }
 }
 
 function _schemaPlanilha() {

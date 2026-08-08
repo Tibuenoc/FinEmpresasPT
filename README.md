@@ -106,6 +106,8 @@ Este Setup pode ser executado novamente sempre que quiser (por exemplo, depois d
 
 Se, por algum motivo, o menu **FinEmpresasPT** não aparecer, ainda é possível rodar o Setup pelo caminho antigo: abra **Extensões → Apps Script**, selecione `setupPlanilha` na lista de funções (menu suspenso acima do editor) e escolha **Executar**. Note que, por esse caminho, as perguntas aparecem na aba da planilha, não na aba do editor de código — mantenha as duas abas abertas e volte à aba da planilha para respondê-las.
 
+Se, ao testar diretamente no editor de código, você selecionar a função `onOpen` e clicar em **Executar**, vai ver o erro "Cannot call SpreadsheetApp.getUi() from this context". Isso é esperado e inofensivo: essa função só funciona quando é a própria planilha que a chama ao ser aberta, não quando é executada manualmente no editor. Para testar de verdade se o menu **FinEmpresasPT** foi instalado, feche a aba da planilha e abra-a de novo — não use o botão Executar do editor para isso.
+
 Se precisar de repor só as categorias e os parâmetros padrão (sem mexer nas outras abas), existem duas funções específicas para isso, disponíveis apenas pelo editor de código: `insertCategorias()` atualiza as categorias genéricas, e `insertParametros()` pergunta apenas o saldo inicial e o ano. Nenhuma das duas cria funcionários, fornecedores, faturas, salários ou despesas de exemplo.
 
 ### Autorizar as permissões Google
