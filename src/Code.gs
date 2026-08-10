@@ -449,7 +449,7 @@ function calcularIRS(rendimento, situacaoFiscal, ano) {
     if (rendimento >= min && rendimento < max) {
       const taxa = parseFloat(r['Taxa_Marginal_Pct']) || 0;
       const parcela = parseFloat(r['Parcela_Abater']) || 0;
-      const efetiva = rendimento > 0 ? Math.max(0, taxa - (parcela / rendimento)) : 0;
+      const efetiva = rendimento > 0 ? Math.max(0, taxa - (parcela / rendimento) * 100) : 0;
       return { taxaMarginal: taxa, parcelaAbater: parcela, taxaEfetiva: Math.round(efetiva * 100) / 100 };
     }
   }

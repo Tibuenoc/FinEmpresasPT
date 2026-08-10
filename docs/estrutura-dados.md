@@ -1,6 +1,6 @@
 # Estrutura de dados
 
-O `setupPlanilha` cria ou completa as 11 abas abaixo. A primeira linha contém os cabeçalhos canónicos; a aplicação depende destes nomes. O Setup preserva colunas adicionais e dados existentes, mas não cria movimentos nem registos empresariais de exemplo.
+O `setupPlanilha` cria ou completa as 11 abas abaixo. A primeira linha contém os cabeçalhos canónicos; a aplicação depende destes nomes. O Setup preserva colunas adicionais e dados existentes, mas não cria movimentos nem registos empresariais de exemplo. Se a planilha era nova e a aba padrão `Sheet1` do Google Sheets estava vazia, o Setup remove-a automaticamente; se já tiver conteúdo, é mantida sem alterações.
 
 ## Abas de configuração
 
@@ -12,9 +12,16 @@ Campos: `Chave`, `Valor`, `Descricao`, `Unidade`, `Atualizado_Em`.
 
 ### `Dim_IRS`
 
-Escalões e taxas de IRS por ano, categoria e situação fiscal. O Setup cria apenas a estrutura; o responsável pela instalação deve validar e introduzir os dados aplicáveis.
+Escalões e taxas de retenção na fonte de IRS por ano, categoria e situação fiscal.
 
 Campos: `Ano`, `Categoria`, `Situacao_Fiscal`, `Rendimento_Min`, `Rendimento_Max`, `Taxa_Marginal_Pct`, `Parcela_Abater`.
+
+`insertIRS()` (chamada automaticamente pelo Setup) pré-preenche a **Tabela I** oficial de 2026 para o continente (Despacho n.º 233-A/2026, Categoria A — trabalho dependente), cobrindo:
+
+- `SOLT_0D` — não casado, sem dependentes;
+- `CAS_2T_0D` a `CAS_2T_3D` — casado, dois titulares, de 0 a 3 ou mais dependentes.
+
+Estes são valores de referência: confirme sempre a tabela vigente no Portal das Finanças antes de usar em folha de pagamento real. `CAS_1T_*` (casado, único titular — Tabela III) e `SOLT_1D` a `SOLT_3D` (não casado com dependentes — Tabela II) ainda não têm dados pré-preenchidos por falta de uma fonte verificada; se precisar deles, introduza os escalões manualmente nesta aba ou peça para serem adicionados com a tabela oficial em mãos.
 
 ### `Dim_Funcionarios`
 

@@ -53,18 +53,34 @@ function _categoriasLinhasIguais(atual, esperada) {
   return esperada.every((valor, index) => atual[index] === valor);
 }
 
+// getLastRow()/appendRow() não são confiáveis aqui: aplicar formatação ou
+// validação de dados a um intervalo amplo de células vazias pode fazer o
+// Apps Script tratar essas linhas como "com conteúdo", empurrando appendRow
+// para muito além da última linha realmente preenchida. Por isso varremos
+// os valores reais da coluna ID em vez de confiar em getLastRow().
+function _categoriasUltimaLinha(sheet) {
+  const maxRows = sheet.getMaxRows();
+  if (maxRows < 2) return 1;
+  const valores = sheet.getRange(2, 1, maxRows - 1, 1).getValues();
+  let ultima = 1;
+  valores.forEach((row, index) => { if (String(row[0]).trim() !== '') ultima = index + 2; });
+  return ultima;
+}
+
 function insertCategorias() {
   const sheet = _categoriasPrepararAba();
-  const lastRow = sheet.getLastRow();
-  const existentes = lastRow >= 2 ? sheet.getRange(2, 1, lastRow - 1, 5).getValues() : [];
+  const ultimaLinha = _categoriasUltimaLinha(sheet);
+  const existentes = ultimaLinha >= 2 ? sheet.getRange(2, 1, ultimaLinha - 1, 5).getValues() : [];
   const porId = {};
   existentes.forEach((row, index) => { porId[String(row[0])] = { row, numero: index + 2 }; });
   let criadas = 0;
   let atualizadas = 0;
+  let proximaLinha = ultimaLinha + 1;
   CATEGORIAS_PADRAO.forEach(categoria => {
     const existente = porId[String(categoria[0])];
     if (!existente) {
-      sheet.appendRow(categoria);
+      sheet.getRange(proximaLinha, 1, 1, categoria.length).setValues([categoria]);
+      proximaLinha += 1;
       criadas += 1;
       return;
     }

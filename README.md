@@ -100,7 +100,9 @@ Depois de instalar os ficheiros (por qualquer um dos dois caminhos acima), falta
    - o saldo inicial da empresa — pode ser zero ou até negativo;
    - o ano a que esse saldo se refere (um número entre 2000 e 2100).
 4. Responda às três e confirme cada uma com **OK**. Se cancelar qualquer uma delas, a aplicação avisa que a configuração foi cancelada e não cria nada pela metade — é só voltar ao menu **ConfigurarAPP** e tentar de novo.
-5. No final, aparece um aviso a confirmar quantas abas foram criadas e quantas categorias e parâmetros de referência foram criados/atualizados — por exemplo "Categorias: 22 criada(s), 0 atualizada(s)". Se esse aviso mostrar sempre "0 criada(s), 0 atualizada(s)" mesmo numa instalação nova, é sinal de que algo não está certo; confira se os 6 ficheiros de [`src`](src) foram todos copiados. Pode conferir a lista completa de abas em [`docs/estrutura-dados.md`](docs/estrutura-dados.md).
+5. No final, aparece um aviso a confirmar quantas abas foram criadas e quantas categorias, parâmetros e escalões de IRS de referência foram criados/atualizados — por exemplo "Categorias: 22 criada(s), 0 atualizada(s)". Se esse aviso mostrar sempre "0 criada(s), 0 atualizada(s)" mesmo numa instalação nova, é sinal de que algo não está certo; confira se os 6 ficheiros de [`src`](src) foram todos copiados. Pode conferir a lista completa de abas em [`docs/estrutura-dados.md`](docs/estrutura-dados.md).
+
+A tabela de IRS pré-preenchida cobre hoje só "não casado, sem dependentes" e "casado, dois titulares" (0 a 3+ dependentes) — valores de referência de 2026, a confirmar sempre no Portal das Finanças. "Casado, único titular" e "não casado com dependentes" ainda não têm dados por falta de uma tabela oficial verificada; veja [`docs/estrutura-dados.md`](docs/estrutura-dados.md#dim_irs) para preencher manualmente se precisar deles.
 
 Este Setup pode ser executado novamente sempre que quiser (por exemplo, depois de atualizar o código): ele completa o que faltar sem apagar nem duplicar nada que já exista.
 
@@ -163,9 +165,11 @@ Guardar o código, ou usar `clasp push`, não atualiza sozinho uma implantação
 
 Faça primeiro uma cópia de segurança e use o menu **ConfigurarAPP → Executar Setup** de novo. Ele repõe as abas e colunas que faltarem, sem apagar dados nem colunas extra que você tenha adicionado. Não renomeie os títulos de coluna definidos em [`docs/estrutura-dados.md`](docs/estrutura-dados.md).
 
-### As categorias ou os parâmetros não aparecem preenchidos
+### As categorias, parâmetros ou escalões de IRS não aparecem preenchidos
 
-O aviso final do Setup agora mostra quantas categorias e quantos parâmetros foram criados ou atualizados (por exemplo "Categorias: 22 criada(s), 0 atualizada(s)"). Se ele mostrar sempre "0 criada(s), 0 atualizada(s)", confira primeiro se o seu projeto no editor do Apps Script tem exatamente estes 6 ficheiros: `Code.gs`, `Setup.gs`, `Insert_Categorias.gs`, `Insert_Parametros.gs`, `index.html` e `appsscript.json`. Se `Insert_Categorias.gs` ou `Insert_Parametros.gs` estiverem faltando, crie-os e copie o conteúdo correspondente de [`src`](src). Depois, use o menu **ConfigurarAPP → Executar Setup** de novo.
+O aviso final do Setup mostra quantas categorias, parâmetros e escalões de IRS foram criados ou atualizados (por exemplo "Categorias: 22 criada(s), 0 atualizada(s)"). Se ele mostrar sempre "0 criada(s), 0 atualizada(s)" numa instalação nova, confira primeiro se o seu projeto no editor do Apps Script tem exatamente estes 6 ficheiros: `Code.gs`, `Setup.gs`, `Insert_Categorias.gs`, `Insert_Parametros.gs`, `index.html` e `appsscript.json`. Se algum estiver faltando, crie-o e copie o conteúdo correspondente de [`src`](src). Depois, use o menu **ConfigurarAPP → Executar Setup** de novo.
+
+Se o aviso mostrar as linhas criadas mas a aba parecer vazia ao rolar do topo, verifique se os dados foram escritos bem abaixo da área visível (linha 500+): isso indicava um problema já corrigido nesta versão, em que aplicar validação a uma aba nova empurrava novas linhas para muito além do esperado. Atualizar `Insert_Categorias.gs`, `Insert_Parametros.gs` e `Setup.gs` para a versão mais recente e rodar o Setup de novo resolve — os dados já inseridos no lugar errado não são movidos automaticamente, mas os novos passam a entrar no lugar certo.
 
 ### O nome da empresa não aparece na aplicação
 

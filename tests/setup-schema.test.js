@@ -8,9 +8,10 @@ function workbook(initial = {}) {
   function createSheet(name, headers = []) {
     const state = { name, headers: [...headers], rows: [], formats: [] };
     function cellValue(row, col) {
-      if (row === 1) return state.headers[col - 1];
+      if (row === 1) return state.headers[col - 1] === undefined ? '' : state.headers[col - 1];
       const values = state.rows[row - 2] || [];
-      return values[col - 1];
+      const value = values[col - 1];
+      return value === undefined ? '' : value;
     }
     function setCellValue(row, col, value) {
       if (row === 1) {
@@ -62,7 +63,12 @@ function workbook(initial = {}) {
     const sheet = createSheet(name, Array.isArray(value) ? value : value.headers);
     if (!Array.isArray(value)) sheet._state.rows = value.rows.map(row => [...row]);
   });
-  const ss = { getSheetByName: name => sheets.get(name) || null, insertSheet: name => createSheet(name) };
+  const ss = {
+    getSheetByName: name => sheets.get(name) || null,
+    insertSheet: name => createSheet(name),
+    getSheets: () => [...sheets.values()],
+    deleteSheet: sheet => { sheets.delete(sheet.getName()); }
+  };
   return { ss, sheets };
 }
 
@@ -77,6 +83,10 @@ function load(wb, { promptResults = ['Empresa de Teste, Lda.', '0', '2026'] } = 
     insertParametros: (saldo, ano) => {
       insertCalls.parametros.push([saldo, ano]);
       return { criadas: 6, atualizadas: 0 };
+    },
+    insertIRS: () => {
+      insertCalls.irs = (insertCalls.irs || 0) + 1;
+      return { criadas: 60, atualizadas: 0 };
     },
     SpreadsheetApp: {
       getActiveSpreadsheet: () => wb.ss,
@@ -165,6 +175,20 @@ test('setup stores the selected company name exactly once', () => {
   const names = rows.filter(r => r[0] === 'NOME_EMPRESA');
   assert.equal(names.length, 1);
   assert.equal(names[0][1], 'Empresa Exemplo, Lda.');
+});
+
+test('empty default Sheet1 is removed after setup creates the schema', () => {
+  const wb = workbook({ Sheet1: [] });
+  const c = load(wb);
+  c.setupPlanilha('Empresa de Teste, Lda.', 0, 2026);
+  assert.equal(wb.sheets.has('Sheet1'), false);
+});
+
+test('Sheet1 is preserved if it already has content', () => {
+  const wb = workbook({ Sheet1: { headers: ['Notas'], rows: [['algo importante']] } });
+  const c = load(wb);
+  c.setupPlanilha('Empresa de Teste, Lda.', 0, 2026);
+  assert.equal(wb.sheets.has('Sheet1'), true);
 });
 
 test('cancelled company prompt does not create partial structure', () => {

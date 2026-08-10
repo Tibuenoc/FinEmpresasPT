@@ -284,6 +284,15 @@ const S = {
 
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
+const SITUACOES_FISCAIS = [
+  { value: 'SOLT_0D', label: 'Não casado, sem dependentes' },
+  { value: 'CAS_1T_0D', label: 'Casado, único titular, sem dependentes' },
+  { value: 'CAS_2T_0D', label: 'Casado, dois titulares, sem dependentes' },
+  { value: 'CAS_2T_1D', label: 'Casado, dois titulares, 1 dependente' },
+  { value: 'CAS_2T_2D', label: 'Casado, dois titulares, 2 dependentes' },
+  { value: 'CAS_2T_3D', label: 'Casado, dois titulares, 3 ou mais dependentes' }
+];
+
 function eur(v) {
   if (v === null || v === undefined || v === '') return '—';
   return new Intl.NumberFormat('pt-PT', { style:'currency', currency:'EUR' }).format(parseFloat(v)||0);
@@ -1895,8 +1904,8 @@ function renderConfig() {
               <div class="form-group"><label>Situação Fiscal</label>
                 <select onchange="updCfgFunc('${escJs(f.id)}','situacaoFiscal',this.value)">
                   <option value="" ${!f.situacaoFiscal?'selected':''}>Selecione…</option>
-                  ${['SOLT_0D','CAS_1T_0D','CAS_2T_0D'].map(s=>
-                    `<option value="${s}" ${f.situacaoFiscal===s?'selected':''}>${s}</option>`).join('')}
+                  ${SITUACOES_FISCAIS.map(s=>
+                    `<option value="${s.value}" ${f.situacaoFiscal===s.value?'selected':''}>${escHtml(s.label)}</option>`).join('')}
                 </select></div>
               <div class="form-group"><label>Ativo</label>
                 <select onchange="updCfgFunc('${escJs(f.id)}','ativo',this.value==='true')">
@@ -1926,7 +1935,8 @@ function renderConfig() {
                 <div class="form-group"><label>Dias Base/Mês</label><input type="number" id="cfg-func-dias" value="0"></div>
                 <div class="form-group"><label>Sub. Alimentação (€/dia)</label><input type="number" step="0.01" id="cfg-func-sub" value="0"></div>
                 <div class="form-group"><label>Situação Fiscal</label>
-                  <select id="cfg-func-situacao"><option value="" selected>Selecione…</option><option value="SOLT_0D">SOLT_0D</option><option value="CAS_1T_0D">CAS_1T_0D</option><option value="CAS_2T_0D">CAS_2T_0D</option></select></div>
+                  <select id="cfg-func-situacao"><option value="" selected>Selecione…</option>${SITUACOES_FISCAIS.map(s=>
+                    `<option value="${s.value}">${escHtml(s.label)}</option>`).join('')}</select></div>
               </div>
               <div class="btn-row"><button class="btn btn-primary" onclick="_cfgAdicionarFuncionario()">💾 Adicionar Funcionário</button></div>
             </div>

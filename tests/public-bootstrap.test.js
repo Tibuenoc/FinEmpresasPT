@@ -10,7 +10,8 @@ function bootstrap(promptResults = [], initial = {}) {
   function createSheet(name) {
     const state = { headers: [], rows: [] };
     function valueAt(row, col) {
-      return row === 1 ? state.headers[col - 1] : (state.rows[row - 2] || [])[col - 1];
+      const value = row === 1 ? state.headers[col - 1] : (state.rows[row - 2] || [])[col - 1];
+      return value === undefined ? '' : value;
     }
     function setValue(row, col, value) {
       const target = row === 1 ? state.headers : (state.rows[row - 2] || []);
@@ -20,6 +21,7 @@ function bootstrap(promptResults = [], initial = {}) {
     const sheet = {
       getLastRow: () => state.headers.length ? Math.max(1, state.rows.length + 1) : 0,
       getLastColumn: () => state.headers.length,
+      getMaxRows: () => 1000,
       appendRow(row) { state.rows.push([...row]); },
       setFrozenRows() { return sheet; },
       getRange(row, col, rows = 1, cols = 1) {
@@ -126,6 +128,24 @@ test('category and parameter upserts update existing keys without duplicates', (
   assert.equal(parameters.atualizadas, 1);
   assert.equal(b.rows('Dim_Categorias').filter(row => row.ID === 'internet').length, 1);
   assert.equal(b.rows('Dim_Parametros').filter(row => row.Chave === 'IVA_PCT').length, 1);
+});
+
+test('categorias are written at the true next row even with pre-existing blank-looking rows (formatting-pollution regression)', () => {
+  const blankRows = Array.from({ length: 40 }, () => ['', '', '', '', '']);
+  const b = bootstrap([], { Dim_Categorias: { headers: ['ID', 'Nome', 'Tipo', 'Subtipo', 'Ativa'], rows: blankRows } });
+  const result = b.context.insertCategorias();
+  assert.equal(result.criadas, 22);
+  const state = b.sheets.get('Dim_Categorias')._state;
+  assert.equal(state.rows[0][0], 'impostos_banco');
+});
+
+test('parametros are written at the true next row even with pre-existing blank-looking rows (formatting-pollution regression)', () => {
+  const blankRows = Array.from({ length: 40 }, () => ['', '', '', '', '']);
+  const b = bootstrap([], { Dim_Parametros: { headers: ['Chave', 'Valor', 'Descricao', 'Unidade', 'Atualizado_Em'], rows: blankRows } });
+  const result = b.context.insertParametros(0, 2026);
+  assert.equal(result.criadas, 6);
+  const state = b.sheets.get('Dim_Parametros')._state;
+  assert.equal(state.rows[0][0], 'TSU_EMP_PCT');
 });
 
 test('bootstrap inserts normalize canonical headers first and preserve extra data', () => {

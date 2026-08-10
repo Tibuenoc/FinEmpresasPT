@@ -67,8 +67,13 @@ function _garantirEstruturaAba(nome, headers, spreadsheet) {
   return { sheet, criada, adicionadas, headers: normalizados };
 }
 
+// Limitado a um teto razoável em vez do tamanho padrão da aba (~1000
+// linhas): formatar/validar um intervalo muito amplo de células vazias pode
+// fazer o Apps Script tratá-las como "com conteúdo" para getLastRow().
+var _SETUP_LINHAS_FORMATADAS = 300;
+
 function _aplicarFormatoSetup(sheet, headers) {
-  const linhas = Math.max(sheet.getMaxRows() - 1, 1);
+  const linhas = Math.min(Math.max(sheet.getMaxRows() - 1, 1), _SETUP_LINHAS_FORMATADAS);
   const ehParametros = sheet.getName() === 'Dim_Parametros';
   const moeda = ['Valor','Valor_Padrao','Valor_Credito','Taxa_Diaria','Subtotal_Dias','Bonus','Bonus_Anual','IVA_Valor','Total_Invoice','Salario_Base','SubAlim_Rate','SubAlim_Total','AC_Inter_Rate','AC_Inter_Total','AC_Naci_Rate','AC_Naci_Total','KM_Rate','KM_Total','Outros_Nao_Trib','Rend_Tributavel','Salario_Bruto','TSU_Emp_Valor','TSU_Func_Valor','IRS_Valor','Salario_Liquido','Custo_Total_Empresa'];
   const datas = ['Data_Registo','Data_Lancamento','Data_Recebimento','Data_Solicitacao','Data_Pagamento','Data_Prevista','Atualizado_Em','AtualizadoEm'];
@@ -81,7 +86,7 @@ function _aplicarFormatoSetup(sheet, headers) {
 }
 
 function _aplicarValidacoesSetup(sheet, headers) {
-  const linhas = Math.max(sheet.getMaxRows() - 1, 1);
+  const linhas = Math.min(Math.max(sheet.getMaxRows() - 1, 1), _SETUP_LINHAS_FORMATADAS);
   ['Ativo','Ativa','Pago','Recebido'].forEach(header => {
     const index = headers.indexOf(header);
     if (index < 0) return;
@@ -141,6 +146,15 @@ function _avisarCancelado() {
   return { ok: false, cancelado: true, criadas: [], colunasAdicionadas: {}, verificadas: [] };
 }
 
+function _removerAbaPadraoVazia(ss) {
+  const sheet = ss.getSheetByName('Sheet1');
+  if (!sheet) return false;
+  if (sheet.getLastRow() > 0 || sheet.getLastColumn() > 0) return false;
+  if (ss.getSheets().length <= 1) return false;
+  ss.deleteSheet(sheet);
+  return true;
+}
+
 function _gravarNomeEmpresa(sheet, nome) {
   const last = sheet.getLastRow();
   const chaves = last >= 2 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
@@ -184,10 +198,12 @@ function setupPlanilha(nomeEmpresa, saldoInicial, saldoInicialAno) {
     _aplicarFormatoSetup(resultado.sheet, resultado.headers);
     _aplicarValidacoesSetup(resultado.sheet, resultado.headers);
   });
+  _removerAbaPadraoVazia(ss);
   _gravarNomeEmpresa(parametros, nome);
   relatorio.inserts = {
     categorias: insertCategorias(),
-    parametros: insertParametros(saldo, ano)
+    parametros: insertParametros(saldo, ano),
+    irs: insertIRS()
   };
   SpreadsheetApp.flush();
   SpreadsheetApp.getUi().alert(
@@ -197,7 +213,9 @@ function setupPlanilha(nomeEmpresa, saldoInicial, saldoInicialAno) {
     'Categorias: ' + relatorio.inserts.categorias.criadas + ' criada(s), ' +
     relatorio.inserts.categorias.atualizadas + ' atualizada(s).\n' +
     'Parâmetros: ' + relatorio.inserts.parametros.criadas + ' criado(s), ' +
-    relatorio.inserts.parametros.atualizadas + ' atualizado(s).'
+    relatorio.inserts.parametros.atualizadas + ' atualizado(s).\n' +
+    'IRS: ' + relatorio.inserts.irs.criadas + ' criada(s), ' +
+    relatorio.inserts.irs.atualizadas + ' atualizada(s).'
   );
   return Object.assign({ ok: true, nomeEmpresa: nome }, relatorio);
 }
